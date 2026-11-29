@@ -1,13 +1,16 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { copy, type Lang } from '#lib/landing/content.js';
 	import HeroScanner from '#lib/landing/HeroScanner.svelte';
+	import { langStore, loadLang, setLang } from '#lib/lang.svelte.js';
     import LangMenu from '#lib/landing/LangMenu.svelte';
 
 	const focus =
 		'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]';
 	
 
-	let lang = $state<Lang>('en');
+	const lang = $derived(langStore.value);
+	onMount(loadLang);
 	let menuOpen = $state(false);
     
 	const t = $derived(copy[lang]);
@@ -83,13 +86,13 @@
 			</nav>
 
 			<div class="flex items-center gap-2">
-				<LangMenu bind:lang label={t.nav.language} />
+				<LangMenu bind:lang={() => langStore.value, (v) => setLang(v)} label={t.nav.language} />
 				<a
 					href="/login"
 					class="hidden h-11 items-center gap-2.5 rounded-full bg-linear-to-r from-[#4338CA] to-[#3730A3] pr-5 pl-1.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(55,48,163,0.35)] transition hover:-translate-y-px hover:shadow-[0_10px_26px_rgba(55,48,163,0.45)] md:inline-flex {focus}"
 				>
 					<span class="flex h-8 w-8 items-center justify-center rounded-full bg-white">
-						<svg viewBox="0 0 24 24" class="h-18px w-18px" aria-hidden="true">
+						<svg viewBox="0 0 24 24" class="h-4.5 w-4.5" aria-hidden="true">
 							<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
 							<path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
 							<path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z" />
@@ -157,7 +160,7 @@
 				<div>
 					<h1 class="rise text-4xl font-bold tracking-tight sm:text-5xl" style="--d: 0.05s">
 						{t.hero.titleA}
-						<span class="shimmer bg-linear-to-r from-[#3730A3] via-[#6D28D9] to-[#3730A3] bg-length:200%_auto bg-clip-text text-transparent">
+						<span class="shimmer bg-linear-to-r from-[#3730A3] via-[#6D28D9] to-[#3730A3] bg-size-200%_auto bg-clip-text text-transparent">
 							{t.hero.titleB}
 						</span>
 					</h1>
@@ -328,7 +331,7 @@
 				>
 					{t.footer.terms}
 				</a>
-				<LangMenu bind:lang label={t.nav.language} up />
+				<LangMenu bind:lang={() => langStore.value, (v) => setLang(v)} label={t.nav.language} up />
 			</div>
 		</div>
 	</footer>
