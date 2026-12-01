@@ -1,5 +1,7 @@
 <script lang="ts">
 	import PageShell from '#lib/components/PageShell.svelte';
+	import Stepper from '#lib/analyze/Stepper.svelte';
+	import ParseResult from '#lib/analyze/ParseResult.svelte';
 	import { analyzeCopy } from '#lib/analyze/content.js';
 	import { langStore } from '#lib/lang.svelte.js';
 	import type { CvParseResult } from '#lib/schemas/cv.js';
@@ -7,10 +9,24 @@
 	type Phase = 'idle' | 'selected' | 'uploading' | 'parsing' | 'parsed';
 	type ApiResponse = { ok: true; data: CvParseResult } | { ok: false; error: { code: string } };
 
-	const MAX_BYTES = 5 * 1024 * 1024;
+	const MAX_BYTES = 4 * 1024 * 1024;
 	const DRAFT_KEY = 'careerlens:cv-draft';
 	const sectionKeys = ['contact', 'summary', 'experience', 'education', 'skills'] as const;
-	const retryable = ['UPLOAD_FAILED', 'INTERNAL'];
+	const retryable = ['UPLOAD_FAILED', 'INTERNAL', 'RATE_LIMITED', 'GUARD_UNAVAILABLE'];
+    const guardErrors = {
+        en: {
+                RATE_LIMITED: 'Too many tries. Please wait a minute and try again.',
+                        QUOTA_EXCEEDED: 'You have reached the free usage limit for now.',
+                        GUARD_UNAVAILABLE: 'The service is temporarily unavailable. Please try again soon.',
+                        FORBIDDEN_ORIGIN: 'This request is not allowed.'
+                },        
+                bn: {
+                        RATE_LIMITED: 'অনেকবার চেষ্টা হয়েছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+                        QUOTA_EXCEEDED: 'আপাতত বিনামূল্যের ব্যবহারের সীমা শেষ হয়েছে।',
+                        GUARD_UNAVAILABLE: 'সেবাটি সাময়িকভাবে বন্ধ আছে। একটু পরে আবার চেষ্টা করুন।',
+                        FORBIDDEN_ORIGIN: 'এই অনুরোধটি অনুমোদিত নয়।'
+                }
+        } as const;
 	const manualCodes = ['PARSE_FAILED', 'LEGACY_FONT', 'SCANNED_PDF', 'PDF_ENCRYPTED'];
 	const focus =
 		'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]';
@@ -39,8 +55,11 @@
 	}
 
 	function errorText(code: string): string {
-		return t.errors[code] ?? t.errors.INTERNAL ?? '';
-	}
+          const own = t.errors[code];
+                if (own) return own;
+                const extra: Record<string, string> = guardErrors[langStore.value];
+                return extra[code] ?? t.errors.INTERNAL ?? '';
+        }      
 
 	function clearDraft() {
 		try {
@@ -150,24 +169,14 @@
 		activeXhr?.abort();
 	}
 
-	function detail(key: (typeof sectionKeys)[number], r: CvParseResult): string {
-		const n =
-			key === 'experience'
-				? r.sections.experience.length
-				: key === 'education'
-					? r.sections.education.length
-					: key === 'skills'
-						? r.sections.skills.length
-						: 0;
-		return n > 0 ? t.found.replace('{n}', nfInt.format(n)) : '';
+	function goReview() {
+        // New CV parsed: old edited copy must not override it.
+        try {
+            sessionStorage.removeItem('careerlens:cv-reviewed');
+        } catch {
+            // storage blocked, nothing to clear
+        }
 	}
-
-	const levelClass = {
-		high: 'border-green-300 bg-green-50 text-green-900',
-		medium: 'border-amber-300 bg-amber-50 text-amber-900',
-		low: 'border-slate-300 bg-slate-50 text-slate-800'
-	};
-	const levelMark = { high: '●', medium: '◐', low: '○' };
 </script>
 
 <svelte:head>
@@ -175,38 +184,9 @@
 </svelte:head>
 
 <PageShell>
-	<!-- Step indicator -->
-	<ol class="hidden items-center gap-3 sm:flex" aria-label={t.progressLabel}>
-		{#each t.steps as label, i (label)}
-			<li class="flex items-center gap-2" aria-current={i === 0 ? 'step' : undefined}>
-				<span
-					class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold {i === 0
-						? 'bg-[#3730A3] text-white'
-						: 'border border-slate-300 bg-white text-slate-700'}"
-				>
-					{nfInt.format(i + 1)}
-				</span>
-				<span class="text-sm font-semibold {i === 0 ? 'text-slate-900' : 'text-slate-700'}">
-					{label}
-				</span>
-				{#if i < t.steps.length - 1}
-					<span class="ml-1 h-px w-8 bg-slate-300" aria-hidden="true"></span>
-				{/if}
-			</li>
-		{/each}
-	</ol>
-	<div class="sm:hidden">
-		<p class="text-sm font-semibold text-slate-800">
-			{t.stepLabel.replace('{n}', nfInt.format(1)).replace('{total}', nfInt.format(3))} · {t.steps[0]}
-		</p>
-		<div class="mt-2 flex gap-1.5" aria-hidden="true">
-			<span class="h-1.5 flex-1 rounded-full bg-[#3730A3]"></span>
-			<span class="h-1.5 flex-1 rounded-full bg-slate-300"></span>
-			<span class="h-1.5 flex-1 rounded-full bg-slate-300"></span>
-		</div>
-	</div>
+	<Stepper steps={t.steps} current={1} />
 
-	<h1 class="mt-8 text-3xl font-bold tracking-tight">{t.title}</h1>
+	<h1 class="mt-6 text-base font-semibold text-slate-500">{t.title}</h1>
 
 	<!-- Error -->
 	{#if error}
@@ -336,58 +316,19 @@
 	{/if}
 
 	<!-- Parsed -->
-	{#if phase === 'parsed' && result}
-		<div class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-			<h2 class="text-xl font-bold">{t.done.title}</h2>
-			<p class="mt-1 text-slate-700">{t.done.text}</p>
-			<p class="mt-3 text-sm font-semibold">{t.done[result.parseQuality]}</p>
+    {#if phase === 'parsed' && result}
+        <div class="mt-4">
+            <ParseResult
+                confidence={result.confidence}
+                parseQuality={result.parseQuality}
+                lang={langStore.value}
+                onreview={goReview}
+                onupload={chooseAnother}
+            />
+        </div>
+    {/if}
 
-			<p class="mt-5 text-sm font-semibold text-slate-800">{t.done.confidence}</p>
-			<ul class="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200">
-				{#each sectionKeys as key (key)}
-					{@const level = result.confidence[key]}
-					{@const extra = detail(key, result)}
-					<li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-						<span class="font-medium">
-							{t.sections[key]}
-							{#if extra}<span class="text-sm font-normal text-slate-700"> · {extra}</span>{/if}
-						</span>
-						<span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold {levelClass[level]}">
-							<span aria-hidden="true">{levelMark[level]}</span>
-							{t.levels[level]}
-						</span>
-					</li>
-				{/each}
-			</ul>
-
-			<div class="mt-6 flex flex-col gap-3 sm:flex-row">
-				{#if result.parseQuality === 'manual'}
-					<a
-						href="/analyze/review?manual=1"
-						class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#3730A3] px-6 font-semibold text-white hover:bg-[#312e91] {focus}"
-					>
-						{t.actions.manual}
-					</a>
-				{:else}
-					<a
-						href="/analyze/review"
-						class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#3730A3] px-6 font-semibold text-white hover:bg-[#312e91] {focus}"
-					>
-						{t.actions.review}
-					</a>
-				{/if}
-				<button
-					type="button"
-					onclick={chooseAnother}
-					class="min-h-12 rounded-xl border border-slate-300 bg-white px-6 font-semibold hover:bg-slate-50 {focus}"
-				>
-					{t.actions.another}
-				</button>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Consent + actions -->
+    <!-- Consent + actions -->
 	{#if (phase === 'idle' || phase === 'selected') && !blocking}
 		<div class="mt-6 rounded-xl border border-slate-200 bg-white p-4">
 			<label class="flex min-h-11 items-start gap-3">

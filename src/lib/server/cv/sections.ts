@@ -48,25 +48,53 @@ export type SplitCv = {
 	found: SectionKey[];
 };
 
+const BULLET = /^[•\-–*·▪●]/u;
+const MAX_SUBGROUP_LENGTH = 40;
+
+function isBullet(line: string): boolean {
+	return BULLET.test(line.trim());
+}
+
+function isSubGroupLabel(lines: string[], index: number): boolean {
+	const text = (lines[index] ?? "").trim();
+	if (text.length < 3 || text.length > MAX_SUBGROUP_LENGTH) return false;
+	if (isBullet(text) || text.endsWith(".")) return false;
+
+	for (let next = index + 1; next < lines.length; next++) {
+		const candidate = (lines[next] ?? "").trim();
+		if (candidate) return isBullet(candidate);
+	}
+	return false;
+}
+
 export function splitSections(text: string): SplitCv {
 	const header: string[] = [];
 	const blocks: Partial<Record<SectionKey, string[]>> = {};
 	const found: SectionKey[] = [];
 	let current: string[] = header;
+	let currentKey: SectionKey | null = null;
 
-	for (const line of text.split("\n")) {
+	const open = (key: SectionKey): string[] => {
+		const existing = blocks[key];
+		if (existing) return existing;
+		const created: string[] = [];
+		blocks[key] = created;
+		found.push(key);
+		return created;
+	};
+
+	const lines = text.split("\n");
+	for (const [index, line] of lines.entries()) {
 		const heading = matchHeading(line);
 		if (heading) {
-			const existing = blocks[heading.key];
-			if (existing) {
-				current = existing;
-			} else {
-				current = [];
-				blocks[heading.key] = current;
-				found.push(heading.key);
-			}
+			currentKey = heading.key;
+			current = open(heading.key);
 			if (heading.rest) current.push(heading.rest);
 			continue;
+		}
+		if (currentKey === "languages" && isSubGroupLabel(lines, index)) {
+			currentKey = "skills";
+			current = open("skills");
 		}
 		current.push(line);
 	}

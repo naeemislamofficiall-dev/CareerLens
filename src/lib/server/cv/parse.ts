@@ -21,6 +21,7 @@ import { extractPdfText } from "./extract.js";
 import { MAX_PAGES, MAX_RAW_TEXT, PARSER_VERSION } from "./limits.js";
 import { assessText } from "./quality.js";
 import { redactText } from "./redact.js";
+import { redactLinks } from "./redact-links.js";
 import { normalizePages, type SplitCv, splitSections } from "./sections.js";
 
 export type ParsedCv = {
@@ -92,7 +93,9 @@ function buildRedactedText(split: SplitCv, fallback: string): string {
 			parts.push(`${key.toUpperCase()}\n${lines.join("\n").trim()}`);
 		}
 	}
-	return redactText(parts.length > 0 ? parts.join("\n\n") : fallback);
+	return redactText(
+		redactLinks(parts.length > 0 ? parts.join("\n\n") : fallback),
+	);
 }
 
 export function parseCvFromPages(

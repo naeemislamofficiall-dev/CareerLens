@@ -45,7 +45,7 @@ async function readPages(
 			pageCount: pdf.numPages,
 		};
 	} finally {
-		await pdf.destroy();
+		await pdf.loadingTask.destroy();
 	}
 }
 

@@ -19,7 +19,7 @@ const en = {
 		primary: "Analyze Your CV",
 		secondary: "See How It Works",
 		chipFree: "Free first analysis",
-		chipPdf: "PDF up to 5 MB",
+		chipPdf: "PDF up to 4 MB",
 	},
 	sample: {
 		label: "Example layout. Your real report uses your own CV.",
@@ -37,7 +37,7 @@ const en = {
 		eyebrow: "Simple by design",
 		title: "From CV to a clearer comparison",
 		items: [
-			{ title: "Upload your CV", text: "A PDF, up to 5 MB." },
+			{ title: "Upload your CV", text: "A PDF, up to 4 MB." },
 			{
 				title: "Check what we read",
 				text: "Review what we read and fix anything that is wrong.",
@@ -142,7 +142,7 @@ const bn: Copy = {
 		primary: "CV বিশ্লেষণ করুন",
 		secondary: "কীভাবে কাজ করে দেখুন",
 		chipFree: "প্রথম বিশ্লেষণ বিনামূল্যে",
-		chipPdf: "PDF সর্বোচ্চ ৫ MB",
+		chipPdf: "PDF সর্বোচ্চ ৪ MB",
 	},
 	sample: {
 		label: "উদাহরণ লেআউট। আপনার আসল রিপোর্ট আপনার নিজের CV দিয়ে তৈরি হবে।",
@@ -160,7 +160,7 @@ const bn: Copy = {
 		eyebrow: "সহজ নকশা",
 		title: "CV থেকে স্পষ্ট তুলনা",
 		items: [
-			{ title: "CV আপলোড করুন", text: "PDF, সর্বোচ্চ ৫ MB।" },
+			{ title: "CV আপলোড করুন", text: "PDF, সর্বোচ্চ ৪ MB।" },
 			{ title: "আমরা কী পড়লাম দেখুন", text: "আমরা যা পড়েছি দেখুন, ভুল থাকলে ঠিক করুন।" },
 			{
 				title: "জব পোস্ট দিন",

@@ -5,7 +5,7 @@ const en = {
 	steps: ['Upload CV', 'Review Information', 'Add Job Description'],
 	stepLabel: 'Step {n} of {total}',
 	progressLabel: 'Progress',
-	dropTitle: 'Upload your resume (PDF, maximum 5 MB)',
+	dropTitle: 'Upload your resume (PDF, maximum 4 MB)',
 	dropHint: 'Drag and drop your PDF here, or choose a file.',
 	browse: 'Browse Files',
 	file: { change: 'Change', remove: 'Remove' },
@@ -43,7 +43,7 @@ const en = {
 	},
 	found: '{n} found',
 	errors: {
-		FILE_TOO_LARGE: 'This file is larger than 5 MB. Please upload a smaller PDF.',
+		FILE_TOO_LARGE: 'This file is larger than 4 MB. Please upload a smaller PDF.',
 		NOT_PDF: 'Only PDF files are supported.',
 		PARSE_FAILED: "We couldn't read this PDF. You can enter your details manually.",
 		LEGACY_FONT:
@@ -65,7 +65,7 @@ const bn: AnalyzeCopy = {
 	steps: ['CV আপলোড', 'তথ্য যাচাই', 'জব ডেসক্রিপশন'],
 	stepLabel: 'ধাপ {n} / {total}',
 	progressLabel: 'অগ্রগতি',
-	dropTitle: 'আপনার রেজিউমে আপলোড করুন (PDF, সর্বোচ্চ ৫ MB)',
+	dropTitle: 'আপনার রেজিউমে আপলোড করুন (PDF, সর্বোচ্চ ৪ MB)',
 	dropHint: 'PDF এখানে টেনে এনে ছাড়ুন, অথবা ফাইল বেছে নিন।',
 	browse: 'ফাইল বাছুন',
 	file: { change: 'বদলান', remove: 'মুছুন' },
@@ -103,7 +103,7 @@ const bn: AnalyzeCopy = {
 	},
 	found: '{n}টি পাওয়া গেছে',
 	errors: {
-		FILE_TOO_LARGE: 'ফাইলটি ৫ MB-এর বেশি। অনুগ্রহ করে ছোট PDF দিন।',
+		FILE_TOO_LARGE: 'ফাইলটি ৪ MB-এর বেশি। অনুগ্রহ করে ছোট PDF দিন।',
 		NOT_PDF: 'শুধু PDF ফাইল দেওয়া যাবে।',
 		PARSE_FAILED: 'এই PDF পড়া যায়নি। আপনি নিজে তথ্য লিখে দিতে পারেন।',
 		LEGACY_FONT:
