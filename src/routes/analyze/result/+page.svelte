@@ -6,6 +6,7 @@
     import { runAiClient, type AiOutcome } from "#lib/analyze/ai-client.js";
     import { authClient } from "#lib/auth-client.js";
     import { langStore } from "#lib/lang.svelte.js";
+    import SalaryPanel from "#lib/analyze/SalaryPanel.svelte";
 
     const RESULT_KEY = "careerlens:analysis";
     const AI_KEY = "careerlens:ai";
@@ -280,7 +281,8 @@
                 </div>
             {/if}
         </section>
-
+        <SalaryPanel />
+        
         <section class="mt-8 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
             <h2 class="text-base font-bold text-slate-900">{a.saveTitle}</h2>
             {#if saveState === "saved"}

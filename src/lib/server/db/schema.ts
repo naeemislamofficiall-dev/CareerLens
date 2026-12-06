@@ -127,3 +127,38 @@ export const analysis = pgTable(
 		uniqueIndex("analysis_owner_hash_idx").on(t.ownerId, t.contentHash),
 	],
 );
+
+// Salary benchmarks. Only rows with status "published" are shown to users.
+export const salaryBenchmark = pgTable(
+	"salary_benchmark",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		roleCode: text("role_code").notNull(),
+		roleTitle: text("role_title").notNull(),
+		seniority: text("seniority").notNull(),
+		location: text("location").notNull(),
+		employmentType: text("employment_type").notNull(),
+		min: integer("min").notNull(),
+		median: integer("median").notNull(),
+		max: integer("max").notNull(),
+		sampleSize: integer("sample_size").notNull(),
+		sourceName: text("source_name").notNull(),
+		sourceUrl: text("source_url"),
+		collectedAt: text("collected_at").notNull(),
+		methodology: text("methodology").notNull(),
+		confidence: text("confidence").notNull(),
+		isIllustrative: boolean("is_illustrative").notNull(),
+		datasetVersion: text("dataset_version").notNull(),
+		status: text("status").notNull().default("draft"),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+	},
+	(t) => [
+		uniqueIndex("salary_benchmark_key_idx").on(
+			t.roleCode,
+			t.seniority,
+			t.location,
+			t.employmentType,
+			t.datasetVersion,
+		),
+	],
+);
