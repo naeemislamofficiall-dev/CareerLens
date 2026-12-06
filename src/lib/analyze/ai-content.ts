@@ -1,0 +1,58 @@
+const en = {
+    aiTitle: "AI suggestions",
+    aiNote: "AI wrote these from your CV text. Check that every line is true before you use it.",
+    loading: "Creating suggestions...",
+    rewritesTitle: "Better wording for your bullets",
+    rewritesEmpty: "No bullet suggestions this time.",
+    original: "Original",
+    option: "Option {n}",
+    changes: "What changed",
+    copy: "Copy",
+    copied: "Copied",
+    summaryTitle: "Summary",
+    tabEn: "English",
+    tabBn: "বাংলা",
+    failed: "We could not create this part. Your score is still ready.",
+    retry: "Try again",
+    off: "AI suggestions are off right now.",
+    rate: "Too many requests. Please wait a moment and try again.",
+    saveTitle: "Save this report",
+    saveSignIn: "Sign in to keep this report in your history.",
+    signIn: "Sign in with Google",
+    save: "Save report",
+    saving: "Saving...",
+    saved: "Saved.",
+    history: "Open history",
+    saveFailed: "Could not save. Please try again."
+};
+
+const bn: typeof en = {
+    aiTitle: "এআই পরামর্শ",
+    aiNote: "আপনার সিভির লেখা থেকে এআই এগুলো লিখেছে। ব্যবহারের আগে প্রতিটি লাইন সত্য কি না দেখে নিন।",
+    loading: "পরামর্শ তৈরি হচ্ছে...",
+    rewritesTitle: "আপনার বুলেটের জন্য ভালো লেখা",
+    rewritesEmpty: "এবার কোনো বুলেট পরামর্শ নেই।",
+    original: "মূল লেখা",
+    option: "বিকল্প {n}",
+    changes: "কী বদলেছে",
+    copy: "কপি",
+    copied: "কপি হয়েছে",
+    summaryTitle: "সারসংক্ষেপ",
+    tabEn: "English",
+    tabBn: "বাংলা",
+    failed: "এই অংশটি তৈরি করা যায়নি। আপনার স্কোর তৈরি আছে।",
+    retry: "আবার চেষ্টা করুন",
+    off: "এখন এআই পরামর্শ বন্ধ আছে।",
+    rate: "অনেক বেশি অনুরোধ। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    saveTitle: "রিপোর্ট সেভ করুন",
+    saveSignIn: "রিপোর্ট হিস্টরিতে রাখতে লগইন করুন।",
+    signIn: "Google দিয়ে লগইন করুন",
+    save: "রিপোর্ট সেভ করুন",
+    saving: "সেভ হচ্ছে...",
+    saved: "সেভ হয়েছে।",
+    history: "হিস্টরি খুলুন",
+    saveFailed: "সেভ করা যায়নি। আবার চেষ্টা করুন।"
+};
+
+export const aiCopy = { en, bn };
+export const PLACEHOLDER = "[add your real result]";

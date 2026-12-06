@@ -14,25 +14,25 @@ import {
 import { createStore, type GuardStore } from "./store.js";
 
 export type GuardConfig = {
-	name: "parse" | "analyze";
+	name: "parse" | "analyze" | "ai";
 	perMinute: number; // per IP and per guest
 	quota: number; // per guest per 30 days
 };
 
-// PLACEHOLDER numbers. Final quota/retention is an open decision (Blueprint s17).
+const dev = import.meta.env.DEV;
+
 export const PARSE_GUARD: GuardConfig = {
 	name: "parse",
 	perMinute: 6,
-	quota: 10,
+	quota: dev ? 500 : 10,
 };
 export const ANALYZE_GUARD: GuardConfig = {
 	name: "analyze",
 	perMinute: 12,
-	quota: 30,
+	quota: dev ? 500 : 30,
 };
 
 const QUOTA_TTL_SEC = 60 * 60 * 24 * 30;
-const dev = import.meta.env.DEV;
 
 let store: GuardStore | null = null;
 function getStore(): GuardStore {

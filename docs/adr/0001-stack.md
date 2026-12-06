@@ -1,9 +1,6 @@
-# ADR 0001: Stack choice
+# ADR 0001: Stack
 
-Status: accepted
-
-## Decision
-SvelteKit (Svelte 5) + TypeScript, Tailwind, Postgres (Neon) + Drizzle, Claude API, Vercel.
-
-## Why
-(Nijer bhashay 3-4 line likho: kena SvelteKit, kena Postgres, kena scoring code-e, AI-te na.)
+Decision: SvelteKit 3, Postgres (Neon), Drizzle, Better Auth, Anthropic behind an AIProvider adapter.
+Reason: team choice; Blueprint Next/Mongo/Auth.js mapped 1:1 to this stack.
+Consequences: Neon HTTP driver has no transactions (use db.batch); Better Auth is beta.
+Guest data lives only in the browser (analysis.ownerId is NOT NULL).

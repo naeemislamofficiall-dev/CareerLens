@@ -176,6 +176,7 @@
         } catch {
             // storage blocked, nothing to clear
         }
+		window.location.assign('/analyze/review');
 	}
 </script>
 
@@ -242,7 +243,7 @@
 	{/if}
 
 	<!-- Selected / uploading / parsing file card -->
-	{#if file && phase !== 'idle' && phase !== 'parsed'}
+	{#if file && phase !== 'idle' && phase !== 'parsed' && !blocking}
 		<div class="mt-6 rounded-xl border border-slate-200 bg-white p-4">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="min-w-0">

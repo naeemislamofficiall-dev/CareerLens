@@ -2,7 +2,7 @@
 	import type { Lang } from '#lib/landing/content.js';
 	import { langStore, setLang } from '#lib/lang.svelte.js';
 	import { siteCopy } from '#lib/site/content.js';
-
+	import UserMenu from './UserMenu.svelte';
 	const langs: { code: Lang; label: string }[] = [
 		{ code: 'en', label: 'EN' },
 		{ code: 'bn', label: 'বাংলা' }
@@ -25,27 +25,29 @@
 			</span>
 			<span class="text-lg font-bold">CareerLens</span>
 		</a>
-
-		<div
-			role="group"
-			aria-label={t.header.language}
-			class="inline-flex h-11 overflow-hidden rounded-xl bg-white ring-1 ring-slate-300 ring-inset"
-		>
-			{#each langs as l (l.code)}
-				<button
-					type="button"
-					aria-pressed={langStore.value === l.code}
-					onclick={() => setLang(l.code)}
-					class="h-full min-w-11 px-3.5 font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 {l.code ===
-					'bn'
-						? 'text-base'
-						: 'text-sm'} {langStore.value === l.code
-						? 'bg-[#3730A3] text-white focus-visible:outline-white'
-						: 'text-slate-900 hover:bg-slate-100 focus-visible:outline-[#3730A3]'}"
-				>
-					{l.label}
-				</button>
-			{/each}
+		<div class="flex items-center gap-2 sm:gap-3">
+			<div
+				role="group"
+				aria-label={t.header.language}
+				class="inline-flex h-11 overflow-hidden rounded-xl bg-white ring-1 ring-slate-300 ring-inset"
+			>
+				{#each langs as l (l.code)}
+					<button
+						type="button"
+						aria-pressed={langStore.value === l.code}
+						onclick={() => setLang(l.code)}
+						class="h-full min-w-11 px-3.5 font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 {l.code ===
+						'bn'
+							? 'text-base'
+							: 'text-sm'} {langStore.value === l.code
+							? 'bg-[#3730A3] text-white focus-visible:outline-white'
+							: 'text-slate-900 hover:bg-slate-100 focus-visible:outline-[#3730A3]'}"
+					>
+						{l.label}
+					</button>
+				{/each}
+			</div>
+			<UserMenu />
 		</div>
 	</div>
 </header>
