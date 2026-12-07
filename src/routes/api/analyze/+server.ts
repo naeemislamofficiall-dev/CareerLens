@@ -2,7 +2,7 @@
 import { type RequestHandler, json } from "@sveltejs/kit";
 import { ANALYZE_GUARD, guard } from "#lib/server/guard/index.js";
 import { flattenCv } from "#lib/server/scoring/flatten.js";
-import { scoreMatch } from "#lib/server/scoring/match.js";
+import { scoreReport } from "#lib/server/scoring/report.js";
 import { z } from "zod";
 
 const MAX_BODY = 300 * 1024;
@@ -59,7 +59,7 @@ export const POST: RequestHandler = async (event) => {
         }
 
         const jdText = parsed.data.jdText.normalize("NFC").trim();
-        const result = scoreMatch(cvText, jdText);
+        const result = scoreReport({ cv: parsed.data.cv, cvText, jdText });
         return json({ ok: true, data: result }, { headers: { "X-Request-Id": requestId } });
     } catch (error) {
         await gate.refund();
