@@ -31,3 +31,5 @@ project.inlang/cache/
 fixtures/
 .vercel
 .env*
+
+package-lock.json

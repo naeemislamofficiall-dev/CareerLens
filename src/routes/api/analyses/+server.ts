@@ -7,7 +7,7 @@ import { listAnalyses } from "#lib/server/analyses.js";
 import { db } from "#lib/server/db/index.js";
 import { analysis, cvProfile } from "#lib/server/db/schema.js";
 import { flattenCv } from "#lib/server/scoring/flatten.js";
-import { scoreMatch } from "#lib/server/scoring/match.js";
+import { scoreReport } from "#lib/server/scoring/report.js";
 
 const MAX_BODY = 400 * 1024;
 const MAX_PER_USER = 200;
@@ -90,7 +90,7 @@ export const POST: RequestHandler = async (event) => {
         return apiFail("CV_EMPTY", 422, requestId, "Your reviewed CV has too little text.");
     }
     const jdText = body.jdText.normalize("NFC").trim();
-    const result = scoreMatch(cvText, jdText);
+    const result = scoreReport({ cv: body.cv, cvText, jdText });
     const contentHash = createHash("sha256").update(`${cvText}\n---\n${jdText}`).digest("hex");
 
     try {

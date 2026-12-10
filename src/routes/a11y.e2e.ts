@@ -18,7 +18,14 @@ for (const path of PAGES) {
 		const serious = results.violations.filter(
 			(v) => v.impact === "serious" || v.impact === "critical",
 		);
-		expect(serious.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
+		// Name the exact elements, so a failure can be fixed without guessing.
+		const details = serious.flatMap((v) =>
+			v.nodes.map((node) => {
+				const why = (node.any[0]?.message ?? node.failureSummary ?? "").split("\n")[0];
+				return `${v.id} | ${String(node.target)} | ${node.html.slice(0, 160)} | ${why}`;
+			}),
+		);
+		expect(details).toEqual([]);
 
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth > window.innerWidth,

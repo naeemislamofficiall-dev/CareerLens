@@ -1,3 +1,5 @@
+import { type PartItem, scoreAiParts } from "./ai-dimensions.js";
+import { cvBullets } from "./cv-bullets.js";
 import {
 	DIMENSIONS_VERSION,
 	type DimensionResult,
@@ -11,23 +13,62 @@ export type FullScore = Omit<ScoreResult, "score" | "version"> & {
 	/** Weighted over the parts we could check. Null when skills could not be checked. */
 	score: number | null;
 	dimensions: DimensionResult;
+	/** Evidence for the parts that come from the AI reading of the job post. */
+	aiParts?: { experience: PartItem[]; tools: PartItem[] };
 };
 
 export function scoreReport(input: {
 	cv: unknown;
 	cvText: string;
 	jdText: string;
+	/** AI call A requirements. Untrusted: checked inside. Leave out when AI was not used. */
+	requirements?: unknown;
 	now?: Date;
 }): FullScore {
 	const skills = scoreMatch(input.cvText, input.jdText);
+	const parts =
+		input.requirements === undefined
+			? null
+			: scoreAiParts({
+					cvText: input.cvText,
+					jdText: input.jdText,
+					bullets: cvBullets(input.cv),
+					requirements: input.requirements,
+				});
+
 	const dimensions = scoreDimensions({
 		cvText: input.cvText,
 		jdText: input.jdText,
 		cvExperienceText: experienceDatesText(input.cv),
 		cvEducationText: educationText(input.cv),
+		...(parts
+			? {
+					verified: {
+						...(parts.experience.score === null
+							? {}
+							: { experience: parts.experience.score }),
+						...(parts.tools.score === null ? {} : { tools: parts.tools.score }),
+					},
+					notes: { experience: parts.experience.note, tools: parts.tools.note },
+				}
+			: {}),
 		...(input.now ? { now: input.now } : {}),
 	});
+
 	// Years or a degree alone never make a score: skills must be checkable.
 	const score = skills.score === null ? null : dimensions.score;
-	return { ...skills, version: DIMENSIONS_VERSION, score, dimensions };
+	return {
+		...skills,
+		version: DIMENSIONS_VERSION,
+		score,
+		dimensions,
+		...(parts
+			? {
+					aiParts: {
+						experience: parts.experience.items,
+						tools: parts.tools.items,
+					},
+				}
+			: {}),
+	};
 }

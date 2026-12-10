@@ -35,6 +35,7 @@ export type DimensionInput = {
 	cvEducationText?: string;
 	/** 0-100 scores already checked in code (e.g. AI call A after evidence verification). */
 	verified?: { experience?: number; tools?: number };
+	notes?: { experience?: string; tools?: string };
 	now?: Date;
 };
 
@@ -196,11 +197,18 @@ export function scoreDimensions(input: DimensionInput): DimensionResult {
 	const dimensions: Dimension[] = [
 		skillsDim,
 		experience === null
-			? skipped("experience", "needs_verified_ai_extraction")
-			: evaluated("experience", experience, "verified"),
+			? skipped(
+					"experience",
+					input.notes?.experience ?? "needs_verified_ai_extraction",
+				)
+			: evaluated(
+					"experience",
+					experience,
+					input.notes?.experience ?? "verified",
+				),
 		tools === null
-			? skipped("tools", "needs_verified_ai_extraction")
-			: evaluated("tools", tools, "verified"),
+			? skipped("tools", input.notes?.tools ?? "needs_verified_ai_extraction")
+			: evaluated("tools", tools, input.notes?.tools ?? "verified"),
 		seniorityDimension(input.jdText, input.cvExperienceText, nowYear),
 		educationDimension(input.jdText, input.cvEducationText),
 	];

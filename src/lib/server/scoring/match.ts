@@ -20,7 +20,7 @@ const MATCHERS = SKILLS.map((skill) => ({
 export type Hit = { skill: Skill; quote: string };
 
 /** Quote is always a slice of the original text, so it is a real substring. */
-function snippetAround(text: string, index: number): string {
+export function snippetAround(text: string, index: number): string {
 	const start = text.lastIndexOf("\n", index) + 1;
 	const nextBreak = text.indexOf("\n", index);
 	const end = nextBreak === -1 ? text.length : nextBreak;
