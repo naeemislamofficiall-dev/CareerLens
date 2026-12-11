@@ -59,7 +59,9 @@
             {#each data.items as item (item.id)}
                 <li class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
                     <div class="min-w-0">
-                        <p class="font-semibold break-words">{item.title}</p>
+                        <p class="font-semibold break-words">
+                            <a href="/analysis/{item.id}" class="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]">{item.title}</a>
+                        </p>
                         <p class="text-sm text-slate-700">
                             {new Date(item.createdAt).toLocaleDateString('en-US')}
                             {item.score === null ? '' : ` · ${item.score}%`}

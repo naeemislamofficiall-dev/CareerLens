@@ -32,7 +32,7 @@
 		type="button"
 		aria-haspopup="true"
 		aria-expanded={open}
-		aria-label={label}
+		aria-label={`${lang === 'bn' ? 'বাংলা' : 'EN'}, ${label}`}
 		onclick={() => (open = !open)}
 		class="inline-flex h-11 items-center gap-2 rounded-full bg-white/80 px-3.5 text-sm font-semibold text-slate-900 ring-1 ring-slate-300 ring-inset hover:bg-white {focus}"
 	>

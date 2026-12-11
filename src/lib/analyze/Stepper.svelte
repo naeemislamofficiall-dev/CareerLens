@@ -26,7 +26,7 @@
                     ? 'border-[#3730A3] bg-[#3730A3] text-white'
                     : active
                         ? 'border-[#3730A3] bg-white text-[#3730A3]'
-                        : 'border-slate-300 bg-white text-slate-400'}"
+                        : 'border-slate-300 bg-white text-slate-600'}"
             >
                 {#if done}
                     <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
@@ -42,7 +42,7 @@
                     ? 'font-bold text-slate-900'
                     : done
                         ? 'font-semibold text-slate-700'
-                        : 'font-medium text-slate-400'}">{label}</span
+                        : 'font-medium text-slate-600'}">{label}</span
             >
         </li>
     {/each}

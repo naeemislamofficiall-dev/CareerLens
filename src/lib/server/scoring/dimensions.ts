@@ -1,6 +1,6 @@
 import { scoreMatch } from "./match.js";
 
-export const DIMENSIONS_VERSION = "score-dim-v1";
+export const DIMENSIONS_VERSION = "score-dim-v2";
 
 export type DimensionKey =
 	| "required_skills"

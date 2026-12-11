@@ -1,13 +1,16 @@
-// Real-Claude check: fabrication in the filtered output, time and tokens.
-// Uses your real API key from .env, so it spends real tokens.
+// Live-model check: fabrication in the filtered output, time and tokens.
+// Uses the settings in your .env, so it can spend real tokens.
 //   bun run ai:live                          (3 runs)
 //   $env:LIVE_RUNS=1; bun run ai:live        (1 run)
+// AI_PROVIDER=claude (default) or openai-compat (Ollama, Groq, ...).
 // The CV and job post below are made-up test input, not real people or market data.
 import { performance } from "node:perf_hooks";
 import { createClaudeProvider } from "../src/lib/server/ai/claude.js";
 import { checkAlternative, numbersIn } from "../src/lib/server/ai/guards.js";
+import { createOpenAiCompatProvider } from "../src/lib/server/ai/openai-compat.js";
 import type { CvBullet } from "../src/lib/server/ai/prompts.js";
 import { runAi } from "../src/lib/server/ai/run.js";
+import type { AIProvider } from "../src/lib/server/ai/types.js";
 
 const BULLETS: CvBullet[] = [
 	{
@@ -48,18 +51,53 @@ const median = (values: number[]): number => {
 		: ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 };
 
-async function main(): Promise<number> {
-	const apiKey = process.env.ANTHROPIC_API_KEY;
+function makeProvider(): { provider: AIProvider; label: string } | string {
+	const kind = process.env.AI_PROVIDER || "claude";
 	const fast = process.env.AI_MODEL_FAST;
 	const writer = process.env.AI_MODEL_WRITER;
-	if (!apiKey || !fast || !writer) {
-		console.error(
-			"ANTHROPIC_API_KEY, AI_MODEL_FAST and AI_MODEL_WRITER must be set in .env.",
-		);
+	if (!fast || !writer) {
+		return "AI_MODEL_FAST and AI_MODEL_WRITER must be set in .env.";
+	}
+	const models = { fast, writer };
+	if (kind === "claude") {
+		const apiKey = process.env.ANTHROPIC_API_KEY;
+		if (!apiKey)
+			return "ANTHROPIC_API_KEY must be set in .env for AI_PROVIDER=claude.";
+		return {
+			provider: createClaudeProvider({ apiKey, models }),
+			label: "claude",
+		};
+	}
+	if (kind === "openai-compat") {
+		const baseUrl = process.env.AI_BASE_URL;
+		if (!baseUrl)
+			return "AI_BASE_URL must be set in .env for AI_PROVIDER=openai-compat.";
+		return {
+			provider: createOpenAiCompatProvider({
+				baseUrl,
+				apiKey: process.env.AI_API_KEY ?? "",
+				models,
+			}),
+			label: `openai-compat (${baseUrl})`,
+		};
+	}
+	return `AI_PROVIDER=${kind} cannot be used here. Use claude or openai-compat.`;
+}
+
+async function main(): Promise<number> {
+	const made = makeProvider();
+	if (typeof made === "string") {
+		console.error(made);
 		return 1;
 	}
+	const { provider, label } = made;
+	console.log(`Provider: ${label}`);
+	if (label !== "claude") {
+		console.log(
+			"Note: this is not Claude. It tests the pipeline and the filter, not Claude's quality.",
+		);
+	}
 
-	const provider = createClaudeProvider({ apiKey, models: { fast, writer } });
 	const runs = Math.max(1, Number(process.env.LIVE_RUNS ?? 3) || 3);
 	const allowedNumbers = new Set(numbersIn(CV_TEXT));
 	const times: number[] = [];

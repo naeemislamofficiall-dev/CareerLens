@@ -58,6 +58,10 @@ export const handleError = ({
 	status: number;
 	event: { request: Request; url: URL };
 }) => {
+		// A missing page is not an error worth a log line. A missing /api route is.
+	if (status === 404 && !event.url.pathname.startsWith('/api/')) {
+		return { message: 'Not found' };
+	}
 	const requestId = `req_${randomUUID().slice(0, 12)}`;
 	console.error(
 		JSON.stringify({

@@ -50,6 +50,7 @@
             const cached = sessionStorage.getItem(AI_KEY);
             if (cached) {
                 ai = JSON.parse(cached) as AiOutcome;
+                if (!refined) await refine(ai);
                 return;
             }
         } catch {
@@ -88,10 +89,41 @@
             } catch {
                 // cache is optional
             }
+            await refine(r.outcome);
         } else {
             aiError = r.code;
         }
         aiBusy = false;
+    }
+
+        const refined = $derived(view !== null && "aiParts" in view);
+    const refinedNote = {
+        en: "Updated using the AI reading of the job post: experience and tools are included.",
+        bn: "জব পোস্টের AI বিশ্লেষণ ব্যবহার করে আপডেট করা হয়েছে: অভিজ্ঞতা ও টুল যুক্ত হয়েছে।"
+    };
+
+    // Experience and tools are scored on the server, from the AI reading of the job post.
+    async function refine(outcome: unknown) {
+        const inp = readInputs();
+        const part = (
+            outcome as { analyze?: { state?: string; data?: { requirements?: unknown } } } | null
+        )?.analyze;
+        const requirements = part?.state === "done" ? part.data?.requirements : undefined;
+        if (!inp || !Array.isArray(requirements)) return;
+        try {
+            const res = await fetch("/api/analyze/refine", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ cv: inp.cv, jdText: inp.jdText, requirements })
+            });
+            if (!res.ok) return;
+            const body = (await res.json()) as { ok: boolean; data?: AnalysisView };
+            if (!body.ok || !body.data) return;
+            view = body.data;
+            sessionStorage.setItem(RESULT_KEY, JSON.stringify(body.data));
+        } catch {
+            // the first score stays
+        }
     }
 
     async function save() {
@@ -102,7 +134,13 @@
             const res = await fetch("/api/analyses", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ cv: inp.cv, jdText: inp.jdText, locale: langStore.value })
+                body: JSON.stringify({
+                    cv: inp.cv,
+                    jdText: inp.jdText,
+                    targetRole: inp.targetRole,
+                    locale: langStore.value,
+                    ai: ai ?? undefined
+                })
             });
             if (res.status === 401) {
                 loggedIn = false;
@@ -161,7 +199,10 @@
                 <p class="mt-1 text-5xl font-extrabold text-[#3730A3]">{nf.format(view.score)}%</p>
                 <p class="mt-1 text-sm text-slate-600">{t.skillsCount.replace("{n}", nf.format(total))}</p>
             {/if}
-            <p class="mt-3 text-xs leading-relaxed text-slate-500">{t.scoreNote}</p>
+                <p class="mt-3 text-xs leading-relaxed text-slate-500">{t.scoreNote}</p>
+            {#if refined}
+                <p class="mt-2 text-xs font-semibold text-[#3730A3]">{refinedNote[langStore.value]}</p>
+            {/if}
         </section>
 
         {#if view.score !== null}

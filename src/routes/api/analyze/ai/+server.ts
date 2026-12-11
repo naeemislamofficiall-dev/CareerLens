@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { type RequestHandler, json } from "@sveltejs/kit";
 import { z } from "zod";
+import { AI_DAILY_TOKEN_BUDGET } from "$app/env/private";
 import { getProvider } from "#lib/server/ai/index.js";
 import type { CvBullet } from "#lib/server/ai/prompts.js";
 import { runAi } from "#lib/server/ai/run.js";
 import { redactText } from "#lib/server/cv/redact.js";
-import { type GuardConfig, guard } from "#lib/server/guard/index.js";
+import {
+    aiBudgetSpent,
+    type GuardConfig,
+    guard,
+    recordAiTokens,
+} from "#lib/server/guard/index.js";
 import { flattenCv } from "#lib/server/scoring/flatten.js";
 
 export const config = { maxDuration: 30 };
@@ -17,6 +23,7 @@ const AI_GUARD: GuardConfig = { name: "ai", perMinute: 4, quota: 30 };
 
 function extractBullets(cv: unknown): CvBullet[] {
     const out: CvBullet[] = [];
+    const root = (cv as { sections?: unknown } | null)?.sections ?? cv;
     const exp = (cv as { experience?: unknown } | null)?.experience;
     if (!Array.isArray(exp)) return out;
     exp.forEach((entry, i) => {
@@ -52,6 +59,10 @@ export const POST: RequestHandler = async (event) => {
 
     const provider = getProvider();
     if (!provider) {
+        return failure("AI_DISABLED", 503, requestId, "AI suggestions are off right now.");
+    }
+    // Daily cap: checked before the guard, so a capped request costs no guest quota.
+    if (await aiBudgetSpent(Number(AI_DAILY_TOKEN_BUDGET))) {
         return failure("AI_DISABLED", 503, requestId, "AI suggestions are off right now.");
     }
 
@@ -97,7 +108,18 @@ export const POST: RequestHandler = async (event) => {
                     encoder.encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`),
                 );
             try {
+                const started = Date.now();
                 const outcome = await runAi(input, provider, (e) => send("stage", e));
+                await recordAiTokens(outcome.usage.tokensIn + outcome.usage.tokensOut);
+                // No CV/JD text here: only ids, time and token counts.
+                console.log(
+                    JSON.stringify({
+                        event: "ai_usage",
+                        requestId,
+                        ms: Date.now() - started,
+                        ...outcome.usage,
+                    }),
+                );
                 const allFailed =
                     outcome.analyze.state === "failed" &&
                     outcome.rewrites.state === "failed" &&

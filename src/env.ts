@@ -12,7 +12,21 @@ export const variables = defineEnvVars({
         description: 'Upstash Redis REST token. Empty = in-memory fallback (dev only).'
     },
     AI_ENABLED: { description: 'true or false. Kill-switch for all AI calls.' },
-    AI_PROVIDER: { description: 'claude or mock. mock works only in dev.' },
+    AI_DAILY_TOKEN_BUDGET: {
+        description: 'Max AI tokens (in + out) per UTC day. Over it, AI is off until tomorrow.',
+        schema: (value) => value ?? ''
+    },
+    AI_PROVIDER: {
+        description: 'claude, mock or openai-compat. mock and openai-compat work only in dev.'
+    },
+    AI_BASE_URL: {
+        description: 'Base URL of an OpenAI-compatible server (dev testing only). Empty is fine.',
+        schema: (value) => value ?? ''
+    },
+    AI_API_KEY: {
+        description: 'Key for that server. Empty is fine (for example local Ollama).',
+        schema: (value) => value ?? ''
+    },
     AI_MODEL_FAST: { description: 'Model id for the fast extraction call.' },
     AI_MODEL_WRITER: { description: 'Model id for rewrite and summary calls.' },
     ANTHROPIC_API_KEY: { description: 'Anthropic API key. Empty is fine with mock.' },

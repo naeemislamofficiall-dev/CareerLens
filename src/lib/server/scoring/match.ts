@@ -9,13 +9,27 @@ const escapeRegex = (value: string) =>
 	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Not preceded/followed by letter, digit, + or #, so "java" never matches "javascript".
-const MATCHERS = SKILLS.map((skill) => ({
-	skill,
-	regex: new RegExp(
-		`(?<![\\p{L}\\p{N}+#])(?:${skill.aliases.map(escapeRegex).join("|")})(?![\\p{L}\\p{N}+#])`,
-		"iu",
-	),
-}));
+// Not preceded/followed by letter, digit, + or #, so "java" never matches "javascript".
+const boundary = (body: string, flags: string) =>
+	new RegExp(`(?<![\\p{L}\\p{N}+#])(?:${body})(?![\\p{L}\\p{N}+#])`, flags);
+
+const MATCHERS = SKILLS.map((skill) => {
+	const exact = skill.exact ?? [];
+	const exactLower = new Set(exact.map((e) => e.toLowerCase()));
+	// An alias that only counts when written exactly (e.g. "Go") must not also match in lowercase.
+	const loose = skill.aliases.filter((a) => !exactLower.has(a.toLowerCase()));
+	return {
+		skill,
+		regexes: [
+			...(loose.length > 0
+				? [boundary(loose.map(escapeRegex).join("|"), "iu")]
+				: []),
+			...(exact.length > 0
+				? [boundary(exact.map(escapeRegex).join("|"), "u")]
+				: []),
+		],
+	};
+});
 
 export type Hit = { skill: Skill; quote: string };
 
@@ -44,9 +58,13 @@ export function snippetAround(text: string, index: number): string {
 
 export function findSkills(text: string): Hit[] {
 	const hits: Hit[] = [];
-	for (const { skill, regex } of MATCHERS) {
-		const match = regex.exec(text);
-		if (match) hits.push({ skill, quote: snippetAround(text, match.index) });
+	for (const { skill, regexes } of MATCHERS) {
+		let first: RegExpExecArray | null = null;
+		for (const regex of regexes) {
+			const match = regex.exec(text);
+			if (match && (first === null || match.index < first.index)) first = match;
+		}
+		if (first) hits.push({ skill, quote: snippetAround(text, first.index) });
 	}
 	return hits;
 }

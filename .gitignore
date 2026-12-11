@@ -33,3 +33,5 @@ fixtures/
 .env*
 
 package-lock.json
+
+fixtures/private/

@@ -2,6 +2,7 @@
 
 - [ ] Leaked secrets rotated (Upstash, GUEST_COOKIE_SECRET, BETTER_AUTH_SECRET, Google, GitHub)
 - [ ] Production GitHub OAuth app + Google redirect set to Vercel domain
+- [ ] BETTER_AUTH_URL is exactly the deployed origin (otherwise /api/auth/* returns 404)
 - [ ] Vercel env set, Deployment Protection ON
 - [ ] bun run format/lint/check/test:unit green; bun run build green
 - [ ] Phone smoke: login, upload, JD, result, save, history, delete

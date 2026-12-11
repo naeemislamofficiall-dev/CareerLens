@@ -8,10 +8,14 @@ export interface GuardStore {
 	/** true = quota used. false = quota already full (nothing consumed). */
 	useQuota(key: string, limit: number, ttlSec: number): Promise<boolean>;
 	refundQuota(key: string): Promise<void>;
+	/** Adds to a counter (e.g. tokens used today) and returns the new total. */
+	addToCounter(key: string, amount: number, ttlSec: number): Promise<number>;
+	readCounter(key: string): Promise<number>;
 }
 
 function memoryStore(): GuardStore {
 	const windows = new Map<string, { count: number; resetAt: number }>();
+	const counters = new Map<string, { total: number; resetAt: number }>();
 
 	const bump = (key: string, ttlSec: number) => {
 		const now = Date.now();
@@ -41,6 +45,20 @@ function memoryStore(): GuardStore {
 		async refundQuota(key) {
 			const entry = windows.get(`q:${key}`);
 			if (entry && entry.count > 0) entry.count -= 1;
+		},
+		async addToCounter(key, amount, ttlSec) {
+			const now = Date.now();
+			const current = counters.get(key);
+			if (!current || current.resetAt <= now) {
+				counters.set(key, { total: amount, resetAt: now + ttlSec * 1000 });
+				return amount;
+			}
+			current.total += amount;
+			return current.total;
+		},
+		async readCounter(key) {
+			const current = counters.get(key);
+			return current && current.resetAt > Date.now() ? current.total : 0;
 		},
 	};
 }
@@ -83,6 +101,16 @@ function redisStore(url: string, token: string): GuardStore {
 			const k = `cl:q:${key}`;
 			const count = await redis.decr(k);
 			if (count < 0) await redis.incr(k);
+		},
+		async addToCounter(key, amount, ttlSec) {
+			const k = `cl:c:${key}`;
+			const total = await redis.incrby(k, amount);
+			if (total === amount) await redis.expire(k, ttlSec);
+			return total;
+		},
+		async readCounter(key) {
+			const value = await redis.get<number>(`cl:c:${key}`);
+			return typeof value === "number" ? value : 0;
 		},
 	};
 }

@@ -4,6 +4,7 @@ import {
 	UPSTASH_REDIS_REST_TOKEN,
 	UPSTASH_REDIS_REST_URL,
 } from "$app/env/private";
+import { addTokens, isBudgetSpent } from "./budget.js";
 import {
 	GUEST_COOKIE,
 	GUEST_MAX_AGE,
@@ -14,7 +15,7 @@ import {
 import { createStore, type GuardStore } from "./store.js";
 
 export type GuardConfig = {
-	name: "parse" | "analyze" | "ai";
+	name: "parse" | "analyze" | "ai" | "refine";
 	perMinute: number; // per IP and per guest
 	quota: number; // per guest per 30 days
 };
@@ -32,12 +33,36 @@ export const ANALYZE_GUARD: GuardConfig = {
 	quota: dev ? 500 : 30,
 };
 
+export const REFINE_GUARD: GuardConfig = {
+	name: "refine",
+	perMinute: 12,
+	quota: dev ? 500 : 30,
+};
+
 const QUOTA_TTL_SEC = 60 * 60 * 24 * 30;
 
 let store: GuardStore | null = null;
 function getStore(): GuardStore {
 	store ??= createStore(UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN);
 	return store;
+}
+
+/** True when today's AI token budget is used up. Fails closed if the store is down. */
+export async function aiBudgetSpent(limit: number): Promise<boolean> {
+	try {
+		return await isBudgetSpent(getStore(), limit);
+	} catch {
+		console.error(JSON.stringify({ event: "ai_budget_store_error" }));
+		return true;
+	}
+}
+
+export async function recordAiTokens(tokens: number): Promise<void> {
+	try {
+		await addTokens(getStore(), tokens);
+	} catch {
+		console.error(JSON.stringify({ event: "ai_budget_record_error" }));
+	}
 }
 
 const FAILURES = {

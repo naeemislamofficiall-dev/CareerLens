@@ -32,6 +32,14 @@ async function findByHash(ownerId: string, hash: string): Promise<string | null>
     return rows[0]?.id ?? null;
 }
 
+function requirementsFrom(ai: unknown): unknown {
+    const part = (ai as { analyze?: { state?: unknown; data?: { requirements?: unknown } } } | null)
+        ?.analyze;
+    return part?.state === "done" && Array.isArray(part.data?.requirements)
+        ? part.data.requirements
+        : undefined;
+}
+
 function scoreOf(result: unknown): number | null {
     if (typeof result !== "object" || result === null) return null;
     const v = (result as { score?: unknown }).score;
@@ -90,7 +98,12 @@ export const POST: RequestHandler = async (event) => {
         return apiFail("CV_EMPTY", 422, requestId, "Your reviewed CV has too little text.");
     }
     const jdText = body.jdText.normalize("NFC").trim();
-    const result = scoreReport({ cv: body.cv, cvText, jdText });
+    const result = scoreReport({
+        cv: body.cv,
+        cvText,
+        jdText,
+        requirements: requirementsFrom(body.ai),
+    });
     const contentHash = createHash("sha256").update(`${cvText}\n---\n${jdText}`).digest("hex");
 
     try {

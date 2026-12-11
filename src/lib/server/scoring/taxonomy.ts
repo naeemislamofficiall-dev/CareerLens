@@ -13,6 +13,8 @@ export type Skill = {
 	label: string;
 	category: SkillCategory;
 	aliases: readonly string[];
+	/** Forms that only count when written exactly so, e.g. "Go" (not the verb "go"). */
+	exact?: readonly string[];
 };
 
 const s = (
@@ -21,6 +23,15 @@ const s = (
 	category: SkillCategory,
 	...aliases: string[]
 ): Skill => ({ id, label, category, aliases: [label, ...aliases] });
+
+/** Like s(), but the "exact" forms only count when written exactly so. */
+const cs = (
+	id: string,
+	label: string,
+	category: SkillCategory,
+	exact: string[],
+	...aliases: string[]
+): Skill => ({ id, label, category, aliases: [label, ...aliases], exact });
 
 // Starter taxonomy (IT first). Extend toward ~300 skills; every change needs a test.
 export const SKILLS: readonly Skill[] = [
@@ -31,9 +42,10 @@ export const SKILLS: readonly Skill[] = [
 	s("csharp", "C#", "language", "c sharp"),
 	s("cpp", "C++", "language"),
 	s("php", "PHP", "language"),
-	s("golang", "Go", "language", "golang"),
+	cs("golang", "Go", "language", ["Go"], "golang"),
 	s("kotlin", "Kotlin", "language"),
-	s("swift", "Swift", "language"),
+	cs("swift", "Swift", "language", ["Swift"]),
+
 	s("sql", "SQL", "data"),
 	s("html", "HTML", "frontend", "html5"),
 	s("css", "CSS", "frontend", "css3"),
@@ -44,13 +56,13 @@ export const SKILLS: readonly Skill[] = [
 	s("angular", "Angular", "frontend", "angularjs"),
 	s("svelte", "Svelte", "frontend", "sveltekit"),
 	s("nodejs", "Node.js", "backend", "nodejs", "node js"),
-	s("express", "Express", "backend", "express.js", "expressjs"),
+	cs("express", "Express", "backend", ["Express"], "express.js", "expressjs"),
 	s("nestjs", "NestJS", "backend", "nest.js"),
 	s("django", "Django", "backend"),
 	s("flask", "Flask", "backend"),
 	s("fastapi", "FastAPI", "backend"),
 	s("laravel", "Laravel", "backend"),
-	s("spring", "Spring Boot", "backend", "spring"),
+	cs("spring", "Spring Boot", "backend", ["Spring"], "spring"),
 	s("dotnet", ".NET", "backend", "asp.net", "dotnet", ".net core"),
 	s("rest", "REST API", "backend", "restful", "rest apis", "restful api"),
 	s("graphql", "GraphQL", "backend"),
@@ -58,7 +70,7 @@ export const SKILLS: readonly Skill[] = [
 	s("mysql", "MySQL", "data"),
 	s("mongodb", "MongoDB", "data", "mongo"),
 	s("redis", "Redis", "data"),
-	s("excel", "Microsoft Excel", "tools", "excel", "ms excel"),
+	cs("excel", "Microsoft Excel", "tools", ["Excel"], "excel", "ms excel"),
 	s("powerbi", "Power BI", "data", "powerbi"),
 	s("tableau", "Tableau", "data"),
 	s("pandas", "Pandas", "data"),
