@@ -17,6 +17,7 @@
         view: AnalysisView;
         dims: Dims | null;
         evidence: Record<string, Evidence[]>;
+        related: { jdLine: string; cvLine: string; shared: string[] }[];
         rewrites: Rewrite[];
         summary: { en: string; bn: string } | null;
         hasAi: boolean;
@@ -38,6 +39,12 @@
             failed: "Could not load this report. Please try again.",
             retry: "Try again",
             noAi: "AI suggestions are not part of this saved report.",
+            related: "Closest lines in your CV",
+            relatedHelp:
+                "For some job post lines, these CV lines share the most words. It is a hint to help you reword or add detail. It is not scored and it is not proof.",
+            relatedJd: "Job post",
+            relatedCv: "Your CV",
+            relatedShared: "Shared words",
             breakdown: "Score breakdown",
             breakdownIntro:
                 "A part is scored only when your CV and the job post give enough information. Parts we could not check are left out, never counted as zero.",
@@ -82,6 +89,12 @@
             failed: "রিপোর্ট লোড করা যায়নি। আবার চেষ্টা করুন।",
             retry: "আবার চেষ্টা করুন",
             noAi: "এই সেভ করা রিপোর্টে AI পরামর্শ নেই।",
+            related: "সিভিতে সবচেয়ে কাছাকাছি লাইন",
+            relatedHelp:
+                "জব পোস্টের কিছু লাইনের সাথে যে সিভি লাইনে সবচেয়ে বেশি শব্দ মেলে, সেগুলো এখানে। এটি শুধু ইঙ্গিত, যাতে আপনি বাক্য বদলাতে বা বিস্তারিত যোগ করতে পারেন। এর কোনো স্কোর নেই, আর এটি প্রমাণও নয়।",
+            relatedJd: "জব পোস্ট",
+            relatedCv: "আপনার সিভি",
+            relatedShared: "মিলে যাওয়া শব্দ",
             breakdown: "স্কোরের বিশ্লেষণ",
             breakdownIntro:
                 "আপনার সিভি ও জব পোস্ট যথেষ্ট তথ্য দিলেই কেবল একটি অংশের স্কোর হয়। যে অংশ যাচাই করা যায়নি তা বাদ থাকে, শূন্য ধরা হয় না।",
@@ -192,6 +205,13 @@
         return { experience: one(parts.experience), tools: one(parts.tools) };
     }
 
+    function readRelated(raw: unknown): Report["related"] {
+        return list(raw)
+            .map(rec)
+            .map((x) => ({ jdLine: str(x.jdLine), cvLine: str(x.cvLine), shared: strs(x.shared) }))
+            .filter((x) => x.jdLine && x.cvLine);
+    }
+
     function readRewrites(ai: unknown): Rewrite[] {
         const part = rec(rec(ai).rewrites);
         if (part.state !== "done") return [];
@@ -237,6 +257,7 @@
                 view,
                 dims: readDims(result.dimensions),
                 evidence: readEvidence(result.aiParts),
+                related: readRelated(result.related),
                 rewrites: readRewrites(data.ai),
                 summary: readSummary(data.ai),
                 hasAi: data.ai !== null && data.ai !== undefined
@@ -407,6 +428,24 @@
                     </ul>
                 </section>
             {/if}
+        {/if}
+
+        {#if report.related.length > 0}
+            <section class="mt-6">
+                <h2 class="text-lg font-bold text-slate-900">{p.related}</h2>
+                <p class="mt-1 text-sm text-slate-600">{p.relatedHelp}</p>
+                <ul class="mt-3 space-y-3">
+                    {#each report.related as r, ri (ri)}
+                        <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+                            <p class="text-xs font-semibold text-slate-500">{p.relatedJd}</p>
+                            <p class="text-sm text-slate-800">{r.jdLine}</p>
+                            <p class="mt-2 text-xs font-semibold text-slate-500">{p.relatedCv}</p>
+                            <p class="text-sm text-slate-800">{r.cvLine}</p>
+                            <p class="mt-2 text-xs text-slate-600">{p.relatedShared}: {r.shared.join(", ")}</p>
+                        </li>
+                    {/each}
+                </ul>
+            </section>
         {/if}
 
         <section class="mt-8">

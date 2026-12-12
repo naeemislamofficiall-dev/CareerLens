@@ -1,3 +1,4 @@
+import { type RelatedLine, relatedLines } from "../retrieval/related.js";
 import { type PartItem, scoreAiParts } from "./ai-dimensions.js";
 import { cvBullets } from "./cv-bullets.js";
 import {
@@ -15,6 +16,8 @@ export type FullScore = Omit<ScoreResult, "score" | "version"> & {
 	dimensions: DimensionResult;
 	/** Evidence for the parts that come from the AI reading of the job post. */
 	aiParts?: { experience: PartItem[]; tools: PartItem[] };
+	/** Closest CV lines for some job post lines. A hint, never scored. */
+	related?: RelatedLine[];
 };
 
 export function scoreReport(input: {
@@ -26,13 +29,14 @@ export function scoreReport(input: {
 	now?: Date;
 }): FullScore {
 	const skills = scoreMatch(input.cvText, input.jdText);
+	const bullets = cvBullets(input.cv);
 	const parts =
 		input.requirements === undefined
 			? null
 			: scoreAiParts({
 					cvText: input.cvText,
 					jdText: input.jdText,
-					bullets: cvBullets(input.cv),
+					bullets,
 					requirements: input.requirements,
 				});
 
@@ -55,6 +59,8 @@ export function scoreReport(input: {
 		...(input.now ? { now: input.now } : {}),
 	});
 
+	const related = relatedLines(bullets, input.cvText, input.jdText);
+
 	// Years or a degree alone never make a score: skills must be checkable.
 	const score = skills.score === null ? null : dimensions.score;
 	return {
@@ -70,5 +76,6 @@ export function scoreReport(input: {
 					},
 				}
 			: {}),
+		...(related.length > 0 ? { related } : {}),
 	};
 }

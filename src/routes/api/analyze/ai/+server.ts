@@ -6,6 +6,7 @@ import { getProvider } from "#lib/server/ai/index.js";
 import type { CvBullet } from "#lib/server/ai/prompts.js";
 import { runAi } from "#lib/server/ai/run.js";
 import { redactText } from "#lib/server/cv/redact.js";
+import { pickRelevantBullets } from "#lib/server/retrieval/bullets.js";
 import {
     aiBudgetSpent,
     type GuardConfig,
@@ -87,13 +88,13 @@ export const POST: RequestHandler = async (event) => {
         if (!parsed.success) throw new Error("invalid");
         const cvText = redactText(flattenCv(parsed.data.cv)).slice(0, MAX_CV_CHARS);
         if (cvText.length < 20) throw new Error("empty");
+        const jdText = parsed.data.jdText.normalize("NFC").trim();
+        const bullets = pickRelevantBullets(extractBullets(parsed.data.cv), jdText);
         input = {
             cvText,
-            jdText: parsed.data.jdText.normalize("NFC").trim(),
+            jdText,
             targetRole: parsed.data.targetRole,
-            bullets: extractBullets(parsed.data.cv).length
-                ? extractBullets(parsed.data.cv)
-                : undefined,
+            bullets: bullets.length ? bullets : undefined,
         };
     } catch {
         await gate.refund();

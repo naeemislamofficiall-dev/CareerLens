@@ -34,7 +34,7 @@ const MAX_TOOLS = 12;
 const MAX_RESPONSIBILITIES = 8;
 
 // Heuristic word lists. Tune on the golden set, never by feel.
-const STOP = new Set([
+export const STOP = new Set([
 	"and",
 	"the",
 	"for",
@@ -117,7 +117,7 @@ function termRegex(term: string): RegExp {
 }
 
 // Very small stemmer for English words only: "prepared", "prepares", "prepare" meet.
-function stem(word: string): string {
+export function stem(word: string): string {
 	if (!/^[a-z]+$/.test(word)) return word;
 	for (const suffix of ["ing", "ed", "es", "s", "e"]) {
 		if (word.endsWith(suffix) && word.length - suffix.length >= 4) {
