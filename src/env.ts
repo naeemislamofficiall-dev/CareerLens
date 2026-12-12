@@ -27,9 +27,18 @@ export const variables = defineEnvVars({
         description: 'Key for that server. Empty is fine (for example local Ollama).',
         schema: (value) => value ?? ''
     },
-    AI_MODEL_FAST: { description: 'Model id for the fast extraction call.' },
-    AI_MODEL_WRITER: { description: 'Model id for rewrite and summary calls.' },
-    ANTHROPIC_API_KEY: { description: 'Anthropic API key. Empty is fine with mock.' },
+        AI_MODEL_FAST: {
+        description: 'Model id for the fast extraction call. Empty when AI is off.',
+        schema: (value) => value ?? ''
+    },
+    AI_MODEL_WRITER: {
+        description: 'Model id for rewrite and summary calls. Empty when AI is off.',
+        schema: (value) => value ?? ''
+    },
+    ANTHROPIC_API_KEY: {
+        description: 'Anthropic API key. Empty when AI is off or in mock mode.',
+        schema: (value) => value ?? ''
+    },
     BETTER_AUTH_SECRET: { description: 'Secret for Better Auth (32+ chars).' },
     BETTER_AUTH_URL: { description: 'Public base URL, e.g. http://localhost:5173' },
     GOOGLE_CLIENT_ID: { description: 'Google OAuth client id.' },
