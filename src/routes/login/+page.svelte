@@ -28,7 +28,7 @@
     const t = $derived(copy[mode]);
 
     const features = [
-        { title: 'AI-Powered Analysis', sub: 'See how your CV matches a job post', icon: 'zap' },
+        { title: 'Skill-Based Analysis', sub: 'See how your CV matches a job post', icon: 'zap' },
         { title: 'Explainable Score', sub: 'Every point backed by your CV text', icon: 'star' },
         { title: 'Actionable Tips', sub: 'Find gaps and improve your bullets', icon: 'bars' }
     ] as const;

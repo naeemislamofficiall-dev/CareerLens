@@ -14,7 +14,7 @@ export type FullScore = Omit<ScoreResult, "score" | "version"> & {
 	/** Weighted over the parts we could check. Null when skills could not be checked. */
 	score: number | null;
 	dimensions: DimensionResult;
-	/** Evidence for the parts that come from the AI reading of the job post. */
+	/** Evidence for the experience and tools parts. Only present when requirements are passed in. */
 	aiParts?: { experience: PartItem[]; tools: PartItem[] };
 	/** Closest CV lines for some job post lines. A hint, never scored. */
 	related?: RelatedLine[];
@@ -24,7 +24,7 @@ export function scoreReport(input: {
 	cv: unknown;
 	cvText: string;
 	jdText: string;
-	/** AI call A requirements. Untrusted: checked inside. Leave out when AI was not used. */
+	/** Job post requirements. Untrusted: checked inside. Leave out when there are none. */
 	requirements?: unknown;
 	now?: Date;
 }): FullScore {

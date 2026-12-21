@@ -6,7 +6,7 @@
 	viewBox="0 0 520 440"
 	class={className}
 	role="img"
-	aria-label="Illustration: a CV being scanned by AI"
+	aria-label="Illustration: a CV being compared with a job post"
 	xmlns="http://www.w3.org/2000/svg"
 >
 	<defs>
@@ -91,7 +91,7 @@
 		</g>
 	</g>
 
-	<!-- AI AI Scan card -->
+	<!-- Scan card -->
 	<g transform="translate(285 40) rotate(6)">
 		<g class="float-a">
 			<rect
@@ -109,7 +109,7 @@
 				font-family="inherit"
 				font-size="15"
 				font-weight="700"
-				fill="#0f1630">AI Scan...</text
+				fill="#0f1630">Scanning...</text
 			>
 			<circle cx="66" cy="72" r="22" fill="none" stroke="#dbe4fb" stroke-width="8" />
 			<circle
@@ -128,7 +128,7 @@
 		</g>
 	</g>
 
-	<!-- AI chip -->
+	<!-- JD chip -->
 	<g transform="translate(320 232)">
 		<g class="pulse-chip">
 			<g stroke="#1f2a4d" stroke-width="4" stroke-linecap="round" fill="none">
@@ -152,7 +152,7 @@
 				font-family="inherit"
 				font-size="44"
 				font-weight="800"
-				fill="#ffffff">AI</text
+				fill="#ffffff">JD</text
 			>
 		</g>
 	</g>

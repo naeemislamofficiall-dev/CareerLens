@@ -2,7 +2,7 @@ import type { Lang } from "./content.js";
 
 const en = {
 	badge: "Also available in Bengali",
-    ribbon: "Skills we can detect in your CV and job posts",
+	ribbon: "Skills we can detect in your CV and job posts",
 	navDemo: "Try it",
 	demo: {
 		eyebrow: "Try it now",
@@ -42,7 +42,7 @@ const en = {
 		title: "What our code does today",
 		items: [
 			"Your score comes from fixed code, not from AI.",
-			"Only a redacted copy of your CV (contact details and links removed) can be sent to AI.",
+			"Your CV text is not sent to any AI service.",
 			"We do not log your CV text.",
 		],
 		pending: "How long files are kept: to be confirmed before launch.",
@@ -53,7 +53,7 @@ export type DemoCopy = typeof en;
 
 const bn: DemoCopy = {
 	badge: "বাংলায়ও পাবেন",
-    ribbon: "আপনার CV ও জব পোস্টে আমরা যেসব দক্ষতা চিনতে পারি",
+	ribbon: "আপনার CV ও জব পোস্টে আমরা যেসব দক্ষতা চিনতে পারি",
 	navDemo: "চালিয়ে দেখুন",
 	demo: {
 		eyebrow: "এখনই দেখুন",
@@ -93,7 +93,7 @@ const bn: DemoCopy = {
 		title: "আমাদের কোড আজ যা করে",
 		items: [
 			"আপনার স্কোর নির্দিষ্ট কোড থেকে আসে, AI থেকে নয়।",
-			"AI-র কাছে শুধু সম্পাদিত কপি যেতে পারে, যেখানে যোগাযোগের তথ্য ও লিঙ্ক মুছে ফেলা থাকে।",
+			"আপনার CV-র লেখা কোনো AI সেবায় পাঠানো হয় না।",
 			"আমরা আপনার CV-র লেখা লগ করি না।",
 		],
 		pending: "ফাইল কতদিন সংরক্ষিত থাকবে: চালুর আগে নিশ্চিত করা হবে।",

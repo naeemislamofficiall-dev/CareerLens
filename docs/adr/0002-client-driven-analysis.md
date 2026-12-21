@@ -12,7 +12,7 @@ What is built today:
 
 - POST /api/cv/parse parses the PDF.
 - POST /api/analyze scores the reviewed CV against the job post (no AI).
-- POST /api/analyze/ai runs AI calls A, B and C in parallel over SSE.
+- (Removed) POST /api/analyze/ai used to run AI calls. AI features were removed, the report is rule-based.
   A failing call never breaks the others.
 - POST /api/analyses saves the finished report for a signed-in user.
   Saved status is `completed` or `completed_partial`.

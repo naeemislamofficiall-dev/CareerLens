@@ -33,7 +33,7 @@ export type DimensionInput = {
 	cvExperienceText?: string;
 	/** Text of the CV education section only. Without it, education is not evaluated. */
 	cvEducationText?: string;
-	/** 0-100 scores already checked in code (e.g. AI call A after evidence verification). */
+	/** 0-100 scores already checked in code, after evidence verification. */
 	verified?: { experience?: number; tools?: number };
 	notes?: { experience?: string; tools?: string };
 	now?: Date;

@@ -9,7 +9,7 @@
 - [ ] Origin check works on Vercel; client IP is real
 - [ ] Function region sin1; SSE route finishes
 - [ ] Function region sin1; SSE route finishes
-- [ ] Vercel env: AI_PROVIDER=claude (not mock), AI_ENABLED=true, AI_DAILY_TOKEN_BUDGET set, real model ids
+- [ ] Vercel env: sob required variable set (DATABASE_URL, auth secrets, OAuth ids, Upstash)
 - [ ] Production CSP header present (check the Vercel URL) and no "Refused to" in the browser console
 - [ ] bun run smoke:security and bun scripts/smoke-idor.ts green; two-account IDOR check by hand on the Vercel URL
 - [ ] bun run test:e2e green (accessibility at 360px)

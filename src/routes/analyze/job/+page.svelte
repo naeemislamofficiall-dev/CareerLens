@@ -94,7 +94,6 @@
                 return;
             }
             sessionStorage.setItem(RESULT_KEY, JSON.stringify(body.data));
-            sessionStorage.removeItem('careerlens:ai');
             window.location.assign('/analyze/result');
         } catch {
             failed = true;

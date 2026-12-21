@@ -15,7 +15,7 @@ const en = {
 	hero: {
 		titleA: "See how well your CV",
 		titleB: "matches the role.",
-		sub: "Get an explainable match score, uncover skill gaps, and get suggestions built only from what is in your CV.",
+		sub: "Get an explainable match score and uncover skill gaps, with evidence taken only from what is in your CV.",
 		primary: "Analyze Your CV",
 		secondary: "See How It Works",
 		chipFree: "Free first analysis",
@@ -61,12 +61,12 @@ const en = {
 				text: "See which skills matched, with the line from your CV that shows it.",
 			},
 			{
-				title: "AI-assisted suggestions",
-				text: "Clearer bullet wording built only from facts already in your CV.",
+				title: "Skill gaps",
+				text: "See which skills from the job post are missing in your CV text.",
 			},
 			{
-				title: "Bilingual summaries",
-				text: "A professional summary in English and in Bengali.",
+				title: "English and Bengali",
+				text: "Use the whole tool in English or in Bengali.",
 			},
 			{
 				title: "Salary context",
@@ -96,11 +96,11 @@ const en = {
 			},
 			{
 				q: "Does it make things up about my experience?",
-				a: "No. Suggestions are built only from what is in your CV.",
+				a: "No. Every match shows the line from your CV that proves it.",
 			},
 			{
 				q: "Can I use it in Bengali?",
-				a: "Yes. The interface and summaries support English and Bengali.",
+				a: "Yes. The interface supports English and Bengali.",
 			},
 			{
 				q: "What kinds of roles work best?",
@@ -138,7 +138,7 @@ const bn: Copy = {
 	hero: {
 		titleA: "আপনার CV পদটির সাথে",
 		titleB: "কতটা মেলে, দেখে নিন।",
-		sub: "স্পষ্ট মিল-স্কোর পান, দক্ষতার ফাঁক খুঁজে বের করুন, আর আপনার CV-র তথ্যের ওপর ভিত্তি করে পরামর্শ পান।",
+		sub: "স্পষ্ট মিল-স্কোর পান এবং দক্ষতার ফাঁক খুঁজে বের করুন, প্রমাণ শুধু আপনার CV থেকে নেওয়া হয়।",
 		primary: "CV বিশ্লেষণ করুন",
 		secondary: "কীভাবে কাজ করে দেখুন",
 		chipFree: "প্রথম বিশ্লেষণ বিনামূল্যে",
@@ -182,12 +182,12 @@ const bn: Copy = {
 				text: "কোন দক্ষতা মিলেছে দেখুন, সাথে আপনার CV-র যে লাইনে তার প্রমাণ আছে।",
 			},
 			{
-				title: "AI-সহায়ক পরামর্শ",
-				text: "শুধু আপনার CV-তে থাকা তথ্য ব্যবহার করে বুলেট পয়েন্ট আরও স্পষ্ট করার পরামর্শ।",
+				title: "দক্ষতার ফাঁক",
+				text: "জব পোস্টের কোন দক্ষতা আপনার CV-র লেখায় নেই, দেখুন।",
 			},
 			{
-				title: "দ্বিভাষিক সারসংক্ষেপ",
-				text: "ইংরেজি ও বাংলা দুই ভাষায় পেশাদার সারসংক্ষেপ।",
+				title: "ইংরেজি ও বাংলা",
+				text: "পুরো টুল ইংরেজি বা বাংলায় ব্যবহার করুন।",
 			},
 			{
 				title: "বেতনের ধারণা",
@@ -214,11 +214,11 @@ const bn: Copy = {
 			{ q: "PDF পড়া না গেলে কী হবে?", a: "আপনি নিজে তথ্য লিখে দিতে পারবেন।" },
 			{
 				q: "আমার অভিজ্ঞতা নিয়ে কি কিছু বানানো হয়?",
-				a: "না। পরামর্শ শুধু আপনার CV-তে থাকা তথ্যের ওপর ভিত্তি করে।",
+				a: "না। প্রতিটি মিলের সাথে আপনার CV-র যে লাইনে তার প্রমাণ আছে, সেটি দেখানো হয়।",
 			},
 			{
 				q: "বাংলায় ব্যবহার করা যাবে?",
-				a: "হ্যাঁ। ইন্টারফেস ও সারসংক্ষেপ ইংরেজি ও বাংলা দুই ভাষাতেই আছে।",
+				a: "হ্যাঁ। ইন্টারফেস ইংরেজি ও বাংলা দুই ভাষাতেই আছে।",
 			},
 			{
 				q: "কোন ধরনের পদে সবচেয়ে ভালো কাজ করে?",

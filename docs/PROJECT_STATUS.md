@@ -7,7 +7,7 @@ Updated: 2026-12. Run the commands to check any line yourself.
 - CV PDF upload, parse, review form, job post input, match report with evidence quotes.
 - Score from code, not from AI. Same input gives the same score (`bun run test:unit`).
 - Hallucination filter on AI rewrites and summaries (unit tests with a fake AI provider).
-- AI is optional: kill-switch (`AI_ENABLED`), daily token budget, and the report still works when AI is off.
+- The report is fully rule-based. AI features were removed (no paid API key).
 - Auth (Google, GitHub), saved history, delete analysis, delete account.
 - Security: same-origin checks, rate limit and quota (`bun run smoke:security`),
   two-account isolation (`bun scripts/smoke-idor.ts`), enforced CSP in production.

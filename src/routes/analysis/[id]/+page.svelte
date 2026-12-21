@@ -3,14 +3,12 @@
     import { page } from "$app/state";
     import PageShell from "#lib/components/PageShell.svelte";
     import SalaryPanel from "#lib/analyze/SalaryPanel.svelte";
-    import { aiCopy, PLACEHOLDER } from "#lib/analyze/ai-content.js";
     import { resultCopy, type AnalysisView } from "#lib/analyze/result-content.js";
     import { langStore } from "#lib/lang.svelte.js";
 
     type Dim = { key: string; weight: number; score: number | null; evaluated: boolean; note: string };
     type Dims = { coverage: number; items: Dim[] };
     type Evidence = { term: string; score: number; cvEvidence: string | null };
-    type Rewrite = { original: string; alternatives: string[]; changes: string[] };
     type Report = {
         title: string;
         createdAt: string;
@@ -18,9 +16,6 @@
         dims: Dims | null;
         evidence: Record<string, Evidence[]>;
         related: { jdLine: string; cvLine: string; shared: string[] }[];
-        rewrites: Rewrite[];
-        summary: { en: string; bn: string } | null;
-        hasAi: boolean;
     };
 
     const DIM_KEYS = ["required_skills", "experience", "tools", "seniority", "education"];
@@ -38,7 +33,6 @@
             notFound: "We could not find this report.",
             failed: "Could not load this report. Please try again.",
             retry: "Try again",
-            noAi: "AI suggestions are not part of this saved report.",
             related: "Closest lines in your CV",
             relatedHelp:
                 "For some job post lines, these CV lines share the most words. It is a hint to help you reword or add detail. It is not scored and it is not proof.",
@@ -66,9 +60,8 @@
             } as Record<string, string>,
             notes: {
                 no_known_skills_in_jd: "No skills we know in the job post.",
-                needs_verified_ai_extraction:
-                    "Needs a checked AI reading of the job post. Not available here.",
-                ai_not_available: "The AI reading of the job post was not available.",
+                needs_verified_ai_extraction: "We do not check this part yet.",
+                ai_not_available: "We do not check this part yet.",
                 jd_has_no_responsibilities: "The job post lists no responsibilities we could check.",
                 jd_has_no_tools: "The job post lists no tools or domains beyond the known skills.",
                 no_cv_bullets: "No work bullets in the reviewed CV to compare.",
@@ -88,7 +81,6 @@
             notFound: "এই রিপোর্টটি পাওয়া যায়নি।",
             failed: "রিপোর্ট লোড করা যায়নি। আবার চেষ্টা করুন।",
             retry: "আবার চেষ্টা করুন",
-            noAi: "এই সেভ করা রিপোর্টে AI পরামর্শ নেই।",
             related: "সিভিতে সবচেয়ে কাছাকাছি লাইন",
             relatedHelp:
                 "জব পোস্টের কিছু লাইনের সাথে যে সিভি লাইনে সবচেয়ে বেশি শব্দ মেলে, সেগুলো এখানে। এটি শুধু ইঙ্গিত, যাতে আপনি বাক্য বদলাতে বা বিস্তারিত যোগ করতে পারেন। এর কোনো স্কোর নেই, আর এটি প্রমাণও নয়।",
@@ -116,9 +108,8 @@
             } as Record<string, string>,
             notes: {
                 no_known_skills_in_jd: "জব পোস্টে আমাদের চেনা স্কিল পাওয়া যায়নি।",
-                needs_verified_ai_extraction:
-                    "জব পোস্টের যাচাইকৃত AI বিশ্লেষণ লাগবে। এখানে পাওয়া যায়নি।",
-                ai_not_available: "জব পোস্টের AI বিশ্লেষণ পাওয়া যায়নি।",
+                needs_verified_ai_extraction: "এই অংশ আমরা এখনো যাচাই করি না।",
+                ai_not_available: "এই অংশ আমরা এখনো যাচাই করি না।",
                 jd_has_no_responsibilities: "জব পোস্টে যাচাই করার মতো দায়িত্ব পাওয়া যায়নি।",
                 jd_has_no_tools: "চেনা স্কিলের বাইরে জব পোস্টে কোনো টুল বা ডোমেইন পাওয়া যায়নি।",
                 no_cv_bullets: "তুলনা করার মতো কাজের বুলেট রিভিউ করা সিভিতে নেই।",
@@ -133,14 +124,11 @@
     };
 
     const t = $derived(resultCopy[langStore.value]);
-    const a = $derived(aiCopy[langStore.value]);
     const p = $derived(copy[langStore.value]);
     const nf = $derived(new Intl.NumberFormat(langStore.value === "bn" ? "bn-BD" : "en-US"));
 
     let status = $state<"loading" | "ready" | "signin" | "notfound" | "failed">("loading");
     let report = $state<Report | null>(null);
-    let tab = $state<"en" | "bn">(langStore.value);
-    let copiedKey = $state("");
 
     // Stored JSON is untrusted: read every field defensively.
     const rec = (v: unknown): Record<string, unknown> =>
@@ -212,27 +200,6 @@
             .filter((x) => x.jdLine && x.cvLine);
     }
 
-    function readRewrites(ai: unknown): Rewrite[] {
-        const part = rec(rec(ai).rewrites);
-        if (part.state !== "done") return [];
-        return list(rec(part.data).rewrites)
-            .map(rec)
-            .map((r) => ({
-                original: str(r.original),
-                alternatives: strs(r.alternatives),
-                changes: strs(r.changesExplained)
-            }))
-            .filter((r) => r.original && r.alternatives.length > 0);
-    }
-
-    function readSummary(ai: unknown): { en: string; bn: string } | null {
-        const part = rec(rec(ai).summary);
-        if (part.state !== "done") return null;
-        const d = rec(part.data);
-        const en = str(d.en);
-        const bn = str(d.bn);
-        return en || bn ? { en, bn } : null;
-    }
 
     async function load() {
         status = "loading";
@@ -258,9 +225,6 @@
                 dims: readDims(result.dimensions),
                 evidence: readEvidence(result.aiParts),
                 related: readRelated(result.related),
-                rewrites: readRewrites(data.ai),
-                summary: readSummary(data.ai),
-                hasAi: data.ai !== null && data.ai !== undefined
             };
             status = "ready";
         } catch {
@@ -270,19 +234,7 @@
 
     onMount(load);
 
-    async function copyText(key: string, text: string) {
-        try {
-            await navigator.clipboard.writeText(text);
-            copiedKey = key;
-            setTimeout(() => {
-                if (copiedKey === key) copiedKey = "";
-            }, 1500);
-        } catch {
-            // clipboard blocked, ignore
-        }
-    }
 
-    const parts = (s: string): string[] => s.split(PLACEHOLDER);
     const fill = (tpl: string, a: string, b: string) =>
         tpl.replace("{a}", nf.format(Number(a))).replace("{b}", nf.format(Number(b)));
 
@@ -447,62 +399,7 @@
                 </ul>
             </section>
         {/if}
-
-        <section class="mt-8">
-            <h2 class="text-lg font-bold text-slate-900">{a.aiTitle}</h2>
-            <p class="mt-1 text-xs leading-relaxed text-slate-500">{a.aiNote}</p>
-
-            {#if !report.hasAi || (report.rewrites.length === 0 && !report.summary)}
-                <p class="mt-3 text-sm text-slate-600">{p.noAi}</p>
-            {/if}
-
-            {#if report.rewrites.length > 0}
-                <h3 class="mt-4 text-base font-bold text-slate-900">{a.rewritesTitle}</h3>
-                <ul class="mt-3 space-y-4">
-                    {#each report.rewrites as r, ri (ri)}
-                        <li class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-                            <p class="text-xs font-semibold text-slate-500">{a.original}</p>
-                            <p class="text-sm text-slate-800">{r.original}</p>
-                            {#each r.alternatives as alt, ai2 (ai2)}
-                                <div class="mt-3 rounded-xl bg-indigo-50/60 p-3">
-                                    <p class="text-xs font-semibold text-[#3730A3]">{a.option.replace("{n}", nf.format(ai2 + 1))}</p>
-                                    <p class="mt-1 text-sm text-slate-900">
-                                        {#each parts(alt) as part, pi (pi)}{part}{#if pi < parts(alt).length - 1}<mark class="rounded bg-yellow-200 px-1 font-semibold text-slate-900">{PLACEHOLDER}</mark>{/if}{/each}
-                                    </p>
-                                    <button type="button" onclick={() => copyText(`${ri}-${ai2}`, alt)} class="{btn} mt-2 border border-slate-300 bg-white text-sm text-slate-800">
-                                        {copiedKey === `${ri}-${ai2}` ? a.copied : a.copy}
-                                    </button>
-                                </div>
-                            {/each}
-                            {#if r.changes.length > 0}
-                                <p class="mt-3 text-xs font-semibold text-slate-500">{a.changes}</p>
-                                <ul class="list-disc pl-5 text-sm text-slate-700">
-                                    {#each r.changes as c, ci (ci)}<li>{c}</li>{/each}
-                                </ul>
-                            {/if}
-                        </li>
-                    {/each}
-                </ul>
-            {/if}
-
-            {#if report.summary}
-                {@const sum = report.summary}
-                <h3 class="mt-6 text-base font-bold text-slate-900">{a.summaryTitle}</h3>
-                <div class="mt-2 flex gap-2" role="tablist">
-                    {#each [["en", a.tabEn], ["bn", a.tabBn]] as [k, label] (k)}
-                        <button type="button" role="tab" aria-selected={tab === k} onclick={() => (tab = k as "en" | "bn")}
-                            class="{btn} border {tab === k ? 'border-[#3730A3] bg-[#3730A3] text-white' : 'border-slate-300 bg-white text-slate-800'}">{label}</button>
-                    {/each}
-                </div>
-                <div class="mt-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-                    <p class="text-sm leading-relaxed text-slate-900" lang={tab}>{sum[tab]}</p>
-                    <button type="button" onclick={() => copyText("sum", sum[tab])} class="{btn} mt-3 border border-slate-300 bg-white text-sm text-slate-800">
-                        {copiedKey === "sum" ? a.copied : a.copy}
-                    </button>
-                </div>
-            {/if}
-        </section>
-
+        
         <SalaryPanel />
 
         <p class="mt-6 text-xs text-slate-600">{t.keywordNote.replace("{v}", view.version)}</p>

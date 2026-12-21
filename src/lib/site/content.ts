@@ -14,7 +14,7 @@ const en = {
 		privacyTitle: 'Privacy notice',
 		termsTitle: 'Terms of Service',
 		pending:
-			'We read the PDF you upload to extract text, and the PDF itself is not stored. Contact details are removed before text goes to an AI provider. If you sign in and save a report, it keeps quotes from your CV and the job post until you delete it. Guest results stay in your browser. Retention periods are still being confirmed.',
+			'We read the PDF you upload to extract text, and the PDF itself is not stored. Your CV text is not sent to any AI service. If you sign in and save a report, it keeps quotes from your CV and the job post until you delete it. Guest results stay in your browser. Retention periods are still being confirmed.',
 		note: 'This is a draft summary, not the final policy. The final text will be published after legal review.',
 		home: 'Back to home'
 	}
@@ -35,7 +35,7 @@ const bn: SiteCopy = {
 	legal: {
 		privacyTitle: 'গোপনীয়তা নোটিশ',
 		termsTitle: 'সেবার শর্তাবলি',
-		pending: 'আপনার দেওয়া PDF থেকে আমরা লেখা পড়ি, PDF নিজে সংরক্ষণ করি না। AI-তে পাঠানোর আগে যোগাযোগের তথ্য সরিয়ে ফেলা হয়। লগইন করে রিপোর্ট সেভ করলে তাতে আপনার CV ও জব পোস্টের উদ্ধৃতি থাকে, আপনি মুছে না ফেলা পর্যন্ত। গেস্ট ফলাফল শুধু আপনার ব্রাউজারে থাকে। কতদিন রাখা হবে তা এখনও নিশ্চিত করা হচ্ছে।',
+		pending: 'আপনার দেওয়া PDF থেকে আমরা লেখা পড়ি, PDF নিজে সংরক্ষণ করি না। আপনার CV-র লেখা কোনো AI সেবায় পাঠানো হয় না। লগইন করে রিপোর্ট সেভ করলে তাতে আপনার CV ও জব পোস্টের উদ্ধৃতি থাকে, আপনি মুছে না ফেলা পর্যন্ত। গেস্ট ফলাফল শুধু আপনার ব্রাউজারে থাকে। কতদিন রাখা হবে তা এখনও নিশ্চিত করা হচ্ছে।',
 		note: 'এটি খসড়া সারসংক্ষেপ, চূড়ান্ত নীতি নয়। আইনি পর্যালোচনার পর চূড়ান্ত লেখা প্রকাশ করা হবে।',
 		home: 'হোমে ফিরুন'
 	}

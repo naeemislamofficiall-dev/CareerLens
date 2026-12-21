@@ -20,7 +20,6 @@ const bodySchema = z.object({
     jdText: z.string().min(100).max(20000),
     targetRole: z.string().max(100).optional(),
     locale: z.enum(["en", "bn"]).default("en"),
-    ai: z.unknown().optional(),
 });
 
 async function findByHash(ownerId: string, hash: string): Promise<string | null> {
@@ -32,13 +31,6 @@ async function findByHash(ownerId: string, hash: string): Promise<string | null>
     return rows[0]?.id ?? null;
 }
 
-function requirementsFrom(ai: unknown): unknown {
-    const part = (ai as { analyze?: { state?: unknown; data?: { requirements?: unknown } } } | null)
-        ?.analyze;
-    return part?.state === "done" && Array.isArray(part.data?.requirements)
-        ? part.data.requirements
-        : undefined;
-}
 
 function scoreOf(result: unknown): number | null {
     if (typeof result !== "object" || result === null) return null;
@@ -49,16 +41,6 @@ function scoreOf(result: unknown): number | null {
         if (typeof inner === "number" && Number.isFinite(inner)) return Math.round(inner);
     }
     return null;
-}
-
-function statusFromAi(ai: unknown): "completed" | "completed_partial" {
-    if (typeof ai !== "object" || ai === null) return "completed";
-    const record = ai as Record<string, unknown>;
-    const done = ["analyze", "rewrites", "summary"].every((key) => {
-        const part = record[key];
-        return typeof part === "object" && part !== null && (part as { state?: unknown }).state === "done";
-    });
-    return done ? "completed" : "completed_partial";
 }
 
 function created(id: string, requestId: string) {
@@ -102,7 +84,6 @@ export const POST: RequestHandler = async (event) => {
         cv: body.cv,
         cvText,
         jdText,
-        requirements: requirementsFrom(body.ai),
     });
     const contentHash = createHash("sha256").update(`${cvText}\n---\n${jdText}`).digest("hex");
 
@@ -134,7 +115,7 @@ export const POST: RequestHandler = async (event) => {
                 id,
                 ownerId: gate.user.id,
                 cvProfileId: cvId,
-                status: statusFromAi(body.ai),
+                status: "completed",
                 locale: body.locale,
                 title,
                 targetRole: body.targetRole ?? null,
@@ -142,7 +123,6 @@ export const POST: RequestHandler = async (event) => {
                 contentHash,
                 score: scoreOf(result),
                 result,
-                ai: body.ai ?? null,
             }),
         ]);
         return created(id, requestId);

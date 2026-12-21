@@ -43,7 +43,6 @@ export const GET: RequestHandler = async (event) => {
                     jdText: row.jdText,
                     score: row.score,
                     result: row.result,
-                    ai: row.ai,
                     createdAt: row.createdAt.toISOString(),
                     cv: cvRows[0] ?? null,
                 },
