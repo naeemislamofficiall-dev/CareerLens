@@ -166,7 +166,29 @@
                 </section>
             {/if}
         {/if}
-
+        
+        {#if view.score !== null && view.missing.length > 0}
+            <section class="mt-6 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+                <h2 class="text-lg font-bold text-slate-900">
+                    {langStore.value === "bn" ? "এরপর কী করবেন" : "What to do next"}
+                </h2>
+                <p class="mt-1 text-sm text-slate-600">
+                    {langStore.value === "bn"
+                        ? "যে দক্ষতা সত্যিই আপনার আছে, শুধু সেটাই যোগ করুন।"
+                        : "Only add a skill if you really have it."}
+                </p>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-800">
+                    {#each [...view.missing].sort((a, b) => b.weight - a.weight) as m (m.skillId)}
+                        <li>
+                            <strong>{m.label}</strong>{m.weight > 1 ? ` (${t.required})` : ""}:
+                            {langStore.value === "bn"
+                                ? "জানা থাকলে কোনো প্রজেক্ট বা কাজের উদাহরণসহ লিখুন। না জানলে শেখার তালিকায় রাখুন।"
+                                : "If you know it, add it with a project or work example. If not, put it on your learning list."}
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+        {/if}
         <SalaryPanel />
 
         <section class="mt-8 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
