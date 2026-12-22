@@ -1,5 +1,6 @@
 ﻿import { randomUUID } from "node:crypto";
 import { type RequestHandler, json } from "@sveltejs/kit";
+import { requirementsForJd } from "#lib/server/ai/local.js";
 import { ANALYZE_GUARD, guard } from "#lib/server/guard/index.js";
 import { flattenCv } from "#lib/server/scoring/flatten.js";
 import { scoreReport } from "#lib/server/scoring/report.js";
@@ -59,8 +60,12 @@ export const POST: RequestHandler = async (event) => {
         }
 
         const jdText = parsed.data.jdText.normalize("NFC").trim();
-        const result = scoreReport({ cv: parsed.data.cv, cvText, jdText });
-        return json({ ok: true, data: result }, { headers: { "X-Request-Id": requestId } });
+        const requirements = await requirementsForJd(jdText);
+        const result = scoreReport({ cv: parsed.data.cv, cvText, jdText, requirements });
+        return json(
+            { ok: true, data: result, requirements: requirements ?? null },
+            { headers: { "X-Request-Id": requestId } },
+        );
     } catch (error) {
         await gate.refund();
         // Never log CV/JD text, only request id and error type.

@@ -12,6 +12,7 @@
     const REVIEWED_KEY = 'careerlens:cv-reviewed';
     const JD_KEY = 'careerlens:jd-draft';
     const RESULT_KEY = 'careerlens:analysis';
+    const REQ_KEY = 'careerlens:requirements';
     const focus =
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]';
     const field =
@@ -88,12 +89,21 @@
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ cv: JSON.parse(rawCv), jdText: clean })
             });
-            const body = (await res.json()) as { ok: boolean; data?: unknown };
+            const body = (await res.json()) as {
+                ok: boolean;
+                data?: unknown;
+                requirements?: unknown;
+            };
             if (!res.ok || !body.ok) {
                 failed = true;
                 return;
             }
             sessionStorage.setItem(RESULT_KEY, JSON.stringify(body.data));
+            if (Array.isArray(body.requirements)) {
+                sessionStorage.setItem(REQ_KEY, JSON.stringify(body.requirements));
+            } else {
+                sessionStorage.removeItem(REQ_KEY);
+            }
             window.location.assign('/analyze/result');
         } catch {
             failed = true;

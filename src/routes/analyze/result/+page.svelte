@@ -9,6 +9,7 @@
 
     const RESULT_KEY = "careerlens:analysis";
     const CV_KEY = "careerlens:cv-reviewed";
+    const REQ_KEY = "careerlens:requirements";
     const JD_KEY = "careerlens:jd-draft";
     const focus =
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
@@ -58,6 +59,16 @@
         }
     }
 
+    function readRequirements(): unknown[] | undefined {
+        try {
+            const raw = sessionStorage.getItem(REQ_KEY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            return Array.isArray(parsed) ? parsed : undefined;
+        } catch {
+            return undefined;
+        }
+    }
+
     async function save() {
         const inp = readInputs();
         if (!inp || saveState === "saving") return;
@@ -70,7 +81,8 @@
                     cv: inp.cv,
                     jdText: inp.jdText,
                     targetRole: inp.targetRole,
-                    locale: langStore.value
+                    locale: langStore.value,
+                    requirements: readRequirements()
                 })
             });
             if (res.status === 401) {
