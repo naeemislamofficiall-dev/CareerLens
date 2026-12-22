@@ -121,9 +121,17 @@
                 <p class="mt-1 text-sm text-slate-600">{t.noScoreHelp}</p>
             {:else}
                 <p class="mt-1 text-5xl font-extrabold text-[#3730A3]">{nf.format(view.score)}%</p>
-                <p class="mt-1 text-sm text-slate-600">{t.skillsCount.replace("{n}", nf.format(total))}</p>
+                <p class="mt-1 text-sm text-slate-600">
+                    {langStore.value === "bn"
+                        ? `${nf.format(total)}টি দক্ষতার মধ্যে ${nf.format(view.matched.length)}টি পাওয়া গেছে`
+                        : `${nf.format(view.matched.length)} of ${nf.format(total)} skills found`}
+                </p>
             {/if}
-            <p class="mt-3 text-xs leading-relaxed text-slate-500">{t.scoreNote}</p>
+            <p class="mt-3 text-xs leading-relaxed text-slate-500">
+                {langStore.value === "bn"
+                    ? "মোট স্কোরে দক্ষতার পাশাপাশি, যাচাই করা গেলে অভিজ্ঞতা, টুল ও শিক্ষাও ধরা হয়। এটি চাকরি পাওয়ার পূর্বাভাস নয়।"
+                    : "The score covers skills and, when they can be checked, experience, tools and education. It is not a prediction of whether you will be hired."}
+            </p>
         </section>
 
         {#if view.score !== null}
@@ -166,7 +174,7 @@
                 </section>
             {/if}
         {/if}
-        
+
         {#if view.score !== null && view.missing.length > 0}
             <section class="mt-6 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
                 <h2 class="text-lg font-bold text-slate-900">
