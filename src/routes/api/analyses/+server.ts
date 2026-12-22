@@ -20,6 +20,7 @@ const bodySchema = z.object({
     jdText: z.string().min(100).max(20000),
     targetRole: z.string().max(100).optional(),
     locale: z.enum(["en", "bn"]).default("en"),
+    requirements: z.array(z.unknown()).max(40).optional(),
 });
 
 async function findByHash(ownerId: string, hash: string): Promise<string | null> {
@@ -84,6 +85,7 @@ export const POST: RequestHandler = async (event) => {
         cv: body.cv,
         cvText,
         jdText,
+        requirements: body.requirements,
     });
     const contentHash = createHash("sha256").update(`${cvText}\n---\n${jdText}`).digest("hex");
 

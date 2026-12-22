@@ -16,5 +16,17 @@ export const variables = defineEnvVars({
 	GOOGLE_CLIENT_ID: { description: 'Google OAuth client id.' },
 	GOOGLE_CLIENT_SECRET: { description: 'Google OAuth client secret.' },
 	GITHUB_CLIENT_ID: { description: 'GitHub OAuth app client id.' },
-	GITHUB_CLIENT_SECRET: { description: 'GitHub OAuth app client secret.' }
+		GITHUB_CLIENT_SECRET: { description: 'GitHub OAuth app client secret.' },
+	AI_ENABLED: {
+		description: 'true to use the local model for job post requirements. Empty or false = off.',
+		schema: (value) => value ?? ''
+	},
+	AI_BASE_URL: {
+		description: 'OpenAI-compatible base URL of the local model, e.g. http://localhost:11434/v1',
+		schema: (value) => value ?? ''
+	},
+	AI_MODEL: {
+		description: 'Model name on that server, e.g. llama3.2:3b',
+		schema: (value) => value ?? ''
+	}
 });
