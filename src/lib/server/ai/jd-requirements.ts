@@ -21,16 +21,47 @@ const MAX_JD_CHARS = 6000;
 const MAX_ITEMS = 20;
 
 const modelOutput = z.object({
-	requirements: z
-		.array(
-			z.object({
-				term: z.string().min(1).max(80),
-				type: z.enum(["tool", "responsibility"]),
-				priority: z.enum(["required", "preferred"]),
-			}),
-		)
-		.max(40),
+	requirements: z.array(z.unknown()).max(40),
 });
+
+const modelItem = z.object({
+	term: z.string().trim().min(1).max(80),
+	type: z.string(),
+	priority: z.string().default("required"),
+});
+
+const TOOL_TYPES = new Set([
+	"tool",
+	"language",
+	"framework",
+	"technology",
+	"database",
+	"library",
+	"platform",
+	"skill",
+]);
+const RESPONSIBILITY_TYPES = new Set(["responsibility", "duty"]);
+const PREFERRED_WORDS = new Set([
+	"preferred",
+	"plus",
+	"nice to have",
+	"nice-to-have",
+	"optional",
+	"bonus",
+]);
+
+function normalizeType(raw: string): JdRequirement["type"] | null {
+	const value = raw.trim().toLowerCase();
+	if (TOOL_TYPES.has(value)) return "tool";
+	if (RESPONSIBILITY_TYPES.has(value)) return "responsibility";
+	return null;
+}
+
+function normalizePriority(raw: string): JdRequirement["priority"] {
+	return PREFERRED_WORDS.has(raw.trim().toLowerCase())
+		? "preferred"
+		: "required";
+}
 
 const SYSTEM_PROMPT = [
 	"You read a job post and list what it asks for.",
@@ -90,20 +121,28 @@ export async function extractRequirements(
 
 		const seen = new Set<string>();
 		const out: JdRequirement[] = [];
-		for (const item of parsed.data.requirements) {
-			const key = item.term.trim().toLowerCase();
+		let readable = 0;
+		for (const raw of parsed.data.requirements) {
+			const item = modelItem.safeParse(raw);
+			if (!item.success) continue;
+			const type = normalizeType(item.data.type);
+			if (!type) continue;
+			readable++;
+			const { term } = item.data;
+			const key = term.toLowerCase();
 			if (seen.has(key)) continue;
-			seen.add(key);
-			const jdEvidence = evidenceFor(item.term, text);
+			const jdEvidence = evidenceFor(term, text);
 			if (!jdEvidence) continue;
+			seen.add(key);
 			out.push({
-				term: item.term.trim(),
-				type: item.type,
-				priority: item.priority,
+				term,
+				type,
+				priority: normalizePriority(item.data.priority),
 				jdEvidence,
 			});
 			if (out.length >= MAX_ITEMS) break;
 		}
+		if (readable === 0 && parsed.data.requirements.length > 0) return null;
 		return out;
 	} catch {
 		// Never log the job post text. Any failure means: no AI this time.
