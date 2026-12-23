@@ -92,7 +92,6 @@
 
 	let menuOpen = $state(false);
 	let scrolled = $state(false);
-	let progress = $state(0);
 	let active = $state("");
 	let lineOn = $state(false);
 	let ticking = false;
@@ -101,8 +100,6 @@
 		if (ticking) return;
 		ticking = true;
 		requestAnimationFrame(() => {
-			const max = document.documentElement.scrollHeight - innerHeight;
-			progress = max > 0 ? Math.min(scrollY / max, 1) : 0;
 			scrolled = scrollY > 8;
 			ticking = false;
 		});
@@ -140,12 +137,6 @@
 		rel="stylesheet"
 	/>
 </svelte:head>
-
-<div
-	aria-hidden="true"
-	class="fixed top-0 left-0 z-50 h-0.5 w-full origin-left bg-linear-to-r from-[#4F46E5] to-[#6D28D9]"
-	style="transform: scaleX({progress})"
-></div>
 
 <div
 	class="min-h-screen bg-[#F8F9FC] text-[#0F172A] {lang === 'bn' ? 'leading-[1.7]' : ''}"
@@ -209,12 +200,7 @@
 						{t.nav.google}
 					</a>
 				{/if}
-				<a
-					href={analyzeHref}
-					class="hidden h-11 items-center rounded-full bg-linear-to-r from-[#4338CA] to-[#3730A3] px-5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(55,48,163,0.35)] transition hover:-translate-y-px hover:shadow-[0_10px_26px_rgba(55,48,163,0.45)] md:inline-flex {focus}"
-				>
-					{t.hero.primary}
-				</a>
+				
 				<button
 					type="button"
 					class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white md:hidden {focus}"
@@ -246,12 +232,6 @@
 							{link.label}
 						</a>
 					{/each}
-					<a
-						href={analyzeHref}
-						class="mt-1 flex min-h-11 items-center justify-center rounded-full bg-linear-to-r from-[#4338CA] to-[#3730A3] px-4 font-semibold text-white {focus}"
-					>
-						{t.hero.primary}
-					</a>
 					{#if !user}
 						<a
 							href="/login"
@@ -342,9 +322,6 @@
 					<h2 class="mt-2 text-center text-3xl font-bold tracking-tight">{t.steps.title}</h2>
 				</div>
 				<ol class="relative mt-10 grid gap-4 md:grid-cols-3" use:inview={() => (lineOn = true)}>
-					<div aria-hidden="true" class="absolute top-2.375rem right-[16.6%] left-[16.6%] hidden h-0.5 bg-slate-200 md:block">
-						<div class="h-full origin-left bg-[#3730A3] transition-transform duration-1400ms ease-out" style="transform: scaleX({lineOn ? 1 : 0})"></div>
-					</div>
 					{#each t.steps.items as step, i (step.title)}
 						<li
 							use:reveal={{ delay: i * 120 }}
